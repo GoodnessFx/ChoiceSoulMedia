@@ -548,3 +548,12 @@ footer{background:var(--navy-dark);color:#fff;padding-top:70px}.footer-grid{disp
 .admin-token-row .admin-edit-field{flex:1;min-width:min(320px,100%)}
 .admin-token-row .admin-action-btn{align-self:flex-end;white-space:nowrap}
 .admin-token-row .admin-content-status{width:100%;margin:0;font-size:.72rem}
+
+/* ——— FULL GALLERY / SENT SUMMIT ——— */
+.gallery-count{text-align:center;margin:-18px 0 28px;color:var(--muted);font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.gallery-filters+.gallery-grid-uniform,.gallery-grid-uniform{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:260px}
+.gallery-grid-uniform .gallery-item{grid-column:auto;grid-row:auto}
+.gallery-grid-uniform .gallery-item:focus-visible span{opacity:1;transform:none}
+.event-photo-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:200px}
+@media(max-width:980px){.gallery-filters+.gallery-grid-uniform,.gallery-grid-uniform{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:230px}.event-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:190px}}
+@media(max-width:640px){.gallery-filters+.gallery-grid-uniform,.gallery-grid-uniform{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:190px}.event-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:170px}.gallery-count{margin-top:-12px}}

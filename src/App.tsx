@@ -66,7 +66,6 @@ const YOUTUBE_CHANNEL = "https://www.youtube.com/@ChoiceSouls"
 const INSTAGRAM_LINK = "https://www.instagram.com/choicesouls/"
 const FACEBOOK_LINK = "https://www.facebook.com/choicesoulsMedia"
 const WHATSAPP_LINK = "https://wa.me/2348172013060"
-const SENT_SUMMIT_REGISTRATION = "https://tinyurl.com/sentsummit"
 const SENT_SUMMIT_MAP = "https://www.google.com/maps/search/?api=1&query=Radisson+Blu+Anchorage+Hotel,+Ozumba+Mbadiwe,+Victoria+Island,+Lagos"
 const CAMP_MEETING_MAP = "https://www.google.com/maps/search/?api=1&query=25+McEwen+Street,+Alagomeji,+Lagos"
 const calendarLink = (event: EventItem) => {
@@ -269,7 +268,84 @@ const CSM_IMAGES = {
   ],
 }
 
+const sentSummitPhotoFiles = [
+  "DSC_0002",
+  "DSC_0007",
+  "DSC_0009",
+  "DSC_0019",
+  "DSC_0029",
+  "DSC_0038",
+  "DSC_0040",
+  "DSC_0049",
+  "DSC_0053",
+  "DSC_0058",
+  "DSC_0060",
+  "DSC_0063",
+  "DSC_0066",
+  "DSC_0070",
+  "DSC_0073",
+  "DSC_0074",
+  "DSC_0079",
+  "DSC_0081",
+  "DSC_0083",
+  "DSC_0086",
+  "DSC_0090",
+  "DSC_9849",
+  "DSC_9852",
+  "DSC_9855",
+  "DSC_9857",
+  "DSC_9860",
+  "DSC_9870",
+  "DSC_9871",
+  "DSC_9874",
+  "DSC_9879",
+  "DSC_9885",
+  "DSC_9890",
+  "DSC_9898",
+  "DSC_9899",
+  "DSC_9901",
+  "DSC_9904",
+  "DSC_9905",
+  "DSC_9908",
+  "DSC_9911",
+  "DSC_9912",
+  "DSC_9915",
+  "DSC_9918",
+  "DSC_9925",
+  "DSC_9932",
+  "DSC_9933",
+  "DSC_9938",
+  "DSC_9945",
+  "DSC_9953",
+  "DSC_9954",
+  "DSC_9957",
+  "DSC_9959",
+  "DSC_9963",
+  "DSC_9964",
+  "DSC_9965",
+  "DSC_9973",
+  "DSC_9974",
+  "DSC_9975",
+  "DSC_9977",
+  "DSC_9982",
+  "DSC_9986",
+  "DSC_9989",
+  "DSC_9990",
+  "DSC_9999",
+]
+const sentSummitPhotos = sentSummitPhotoFiles.map((file) => `/sent-summit/${file}.JPG`)
+const sentSummitFeaturedPhotos = [19, 5, 10, 15, 20, 25].map((index) => sentSummitPhotos[index])
+const sentSummitGalleryItems: GalleryItem[] = sentSummitPhotos.map((src, index) => ({
+  id: `sent-summit-2026-${index + 1}`,
+  src,
+  category: "Summits",
+  event: "Sent Summit",
+  year: "2026",
+  alt: `Sent Summit 2026 conference photo ${index + 1}`,
+}))
+
 const galleryItems: GalleryItem[] = [
+  ...sentSummitGalleryItems,
   {
     id: "sent-summit-poster",
     src: "/sent-summit-poster.png",
@@ -344,7 +420,7 @@ const galleryItems: GalleryItem[] = [
   },
 ]
 
-const photos = galleryItems.map((item) => item.src)
+const photos = [...sentSummitFeaturedPhotos, ...galleryItems.map((item) => item.src)]
 
 // CSM program slides
 const programSlides = [
@@ -573,18 +649,16 @@ const events: EventItem[] = [
     title: "Sent Summit",
     theme: "Marketplace Altars",
     place: "Radisson Blu, Ozumba Mbadiwe, Victoria Island, Lagos",
-    type: "Upcoming",
+    type: "Past",
     image: "/sent-summit-poster.png",
     time: "3:00 PM",
-    summary: "A focused apostolic gathering for believers carrying kingdom influence into the marketplace.",
-    message: "Engaging your priesthood in the workplace.",
-    details: "Sent Summit is the next major public gathering on the site right now. It is positioned as a sharp, practical room for kingdom-minded professionals, founders, creatives, and believers who want their work to reflect the agenda of God.",
-    targetDate: "2026-11-15T15:00:00+01:00",
-    registrationLink: SENT_SUMMIT_REGISTRATION,
+    summary: "A focused apostolic gathering where believers explored kingdom influence in the marketplace.",
+    message: "Marketplace Altars · Engaging your priesthood in the workplace.",
+    details: "Sent Summit 2026 brought together believers, professionals, founders, and creatives for a practical conversation about carrying kingdom influence into everyday work. Explore the official photo gallery from the gathering.",
     locationLink: SENT_SUMMIT_MAP,
     watchLink: YOUTUBE_CHANNEL,
     audioLink: "/sermons",
-    gallery: ["/sent-summit-poster.png", aboutImg1, aboutImg2],
+    gallery: ["/sent-summit-poster.png", ...sentSummitPhotos],
   },
   {
     id: "camp-meeting-2027",
@@ -1488,6 +1562,8 @@ function EventsPreview() {
       window.removeEventListener("storage", update)
     }
   }, [])
+  const upcomingEvents = siteEvents.filter((event) => event.type === "Upcoming")
+  const previewEvents = [...upcomingEvents, ...siteEvents.filter((event) => event.type === "Past")].slice(0, 3)
   return (
     <section className="section overflow">
       <div className="page-shell">
@@ -1501,7 +1577,7 @@ function EventsPreview() {
           </Link>
         </div>
         <Reveal stagger className="event-scroll">
-          {siteEvents.slice(0, 3).map((e) => (
+          {previewEvents.map((e) => (
             <article className="event-card" key={e.title}>
               <div className="event-photo">
                 <img src={e.image} alt="" loading="lazy" />
@@ -1532,21 +1608,25 @@ function GalleryGrid({
   images,
   openLightbox,
   imageIndexes,
+  alts,
+  className = "",
 }: {
   images: string[]
   openLightbox: (n: number) => void
   imageIndexes?: number[]
+  alts?: string[]
+  className?: string
 }) {
   return (
-    <Reveal stagger className="gallery-grid">
+    <Reveal stagger className={`gallery-grid ${className}`.trim()}>
       {images.map((p, i) => (
         <button
           key={`${p}-${i}`}
           className={`gallery-item g${i + 1}`}
           onClick={() => openLightbox(imageIndexes?.[i] ?? i)}
-          aria-label={`Open gallery photo ${i + 1}`}
+          aria-label={alts?.[i] ? `Open ${alts[i]}` : `Open gallery photo ${i + 1}`}
         >
-          <img src={p} alt={`CSM community moment ${i + 1}`} loading="lazy" />
+          <img src={p} alt={alts?.[i] ?? `CSM community moment ${i + 1}`} loading="lazy" />
           <span>
             VIEW <Icon name="arrow" size={15} />
           </span>
@@ -1824,7 +1904,10 @@ function Events({ openLightbox }: { openLightbox: (n: number) => void }) {
     }
   }, [])
   const shown = siteEvents.filter((e) => filter === "All" || e.type === filter)
-  const featured = siteEvents.find((event) => event.id === "sent-summit-2026")!
+  const featured = siteEvents.find((event) => event.type === "Upcoming" && event.targetDate)
+    || siteEvents.find((event) => event.type === "Upcoming")
+    || siteEvents[0]
+  const featuredIsUpcoming = featured.type === "Upcoming"
   return (
     <main id="main">
       <PageHero
@@ -1838,7 +1921,7 @@ function Events({ openLightbox }: { openLightbox: (n: number) => void }) {
           <span>FEATURED</span>
         </div>
         <div>
-          <Eyebrow>Next experience</Eyebrow>
+          <Eyebrow>{featuredIsUpcoming ? "Next experience" : "Featured archive"}</Eyebrow>
           <h2>{featured.title}: {featured.theme}</h2>
           <p>{featured.summary} {featured.message}</p>
           <div className="event-meta">
@@ -1848,15 +1931,15 @@ function Events({ openLightbox }: { openLightbox: (n: number) => void }) {
             </span>
             <span>{featured.date} {featured.month} {featured.year} · {featured.time}</span>
           </div>
-          {featured.targetDate && <Countdown targetDate={featured.targetDate} />}
+          {featuredIsUpcoming && featured.targetDate && <Countdown targetDate={featured.targetDate} />}
           <div className="event-actions">
-            <a href={featured.registrationLink} className="button" target="_blank" rel="noreferrer">
+            {featuredIsUpcoming && featured.registrationLink && <a href={featured.registrationLink} className="button" target="_blank" rel="noreferrer">
               REGISTER <Icon name="arrow" size={17} />
-            </a>
-            <a href={featured.locationLink} className="text-link" target="_blank" rel="noreferrer">
+            </a>}
+            {featured.locationLink && <a href={featured.locationLink} className="text-link" target="_blank" rel="noreferrer">
               <Icon name="pin" size={15} /> DIRECTIONS
-            </a>
-            <SaveDateMenu event={featured} />
+            </a>}
+            {featuredIsUpcoming && <SaveDateMenu event={featured} />}
             <Link href={`/events/${featured.id}`} className="text-link">EVENT DETAILS <Icon name="arrow" size={15} /></Link>
           </div>
         </div>
@@ -1949,8 +2032,8 @@ function EventDetailPage({ eventId, openLightbox }: { eventId: string; openLight
         </div>
         {event.type === "Upcoming" && event.targetDate && <div className="event-detail-countdown"><Countdown targetDate={event.targetDate} /></div>}
         <div className="event-actions event-detail-actions">
-          {event.registrationLink && <a className="button" href={event.registrationLink} target="_blank" rel="noreferrer">REGISTER <Icon name="arrow" size={16} /></a>}
-          {event.locationLink && <a className="text-link" href={event.locationLink} target="_blank" rel="noreferrer"><Icon name="pin" size={16} /> GET DIRECTIONS</a>}
+          {event.type === "Upcoming" && event.registrationLink && <a className="button" href={event.registrationLink} target="_blank" rel="noreferrer">REGISTER <Icon name="arrow" size={16} /></a>}
+          {event.locationLink && <a className="text-link" href={event.locationLink} target="_blank" rel="noreferrer"><Icon name="pin" size={16} /> {event.type === "Past" ? "VIEW VENUE ON MAP" : "GET DIRECTIONS"}</a>}
           {event.type === "Upcoming" && event.targetDate && <SaveDateMenu event={event} />}
           <Link className="text-link" href="/contact"><Icon name="mail" size={16} /> CONTACT THE TEAM</Link>
         </div>
@@ -1959,41 +2042,50 @@ function EventDetailPage({ eventId, openLightbox }: { eventId: string; openLight
       <section className="section soft">
         <div className="page-shell event-location-layout">
           <div>
-            <Eyebrow>Venue</Eyebrow>
-            <h2>Plan your visit.</h2>
+            <Eyebrow>{event.type === "Past" ? "Event venue" : "Venue"}</Eyebrow>
+            <h2>{event.type === "Past" ? "Where it happened." : "Plan your visit."}</h2>
             <p>{event.place}</p>
-            {event.locationLink && <a href={event.locationLink} target="_blank" rel="noreferrer" className="button button-outline"><Icon name="pin" size={16} /> OPEN DIRECTIONS</a>}
+            {event.locationLink && <a href={event.locationLink} target="_blank" rel="noreferrer" className="button button-outline"><Icon name="pin" size={16} /> {event.type === "Past" ? "VIEW VENUE ON MAP" : "OPEN DIRECTIONS"}</a>}
           </div>
           <iframe title={`Map to ${event.place}`} src={mapsEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
         </div>
       </section>
 
       <section className="section page-shell event-recordings">
-        <SectionHeading
-          eyebrow={event.type === "Past" ? `Verified ${event.year} media` : "Event information"}
-          title={recordings.length ? `${event.year} messages` : event.type === "Past" ? "Explore the official archive." : "Everything you need to attend."}
-          text={recordings.length ? `These recordings are listed under the ${event.year} Choice Souls Media gathering.` : event.type === "Past" ? "We could not verify event-specific recordings or photos for this archive yet. Search the official Choice Souls Media channel for this event." : event.summary}
-        />
-        {recordings.length > 0 ? (
-          <>
-            <div className="event-recording-grid">
-              {recordings.map((sermon) => (
-                <article className="event-recording" key={sermon.id}>
-                  <img src={sermon.thumbnail} alt={`${sermon.title} YouTube thumbnail`} loading="lazy" />
-                  <div><span>{sermon.year} · {sermon.duration}</span><h3>{sermon.title}</h3><p>{sermon.speaker}</p>
-                    <a href={`https://www.youtube.com/watch?v=${sermon.youtubeId}`} target="_blank" rel="noreferrer" className="text-link"><Icon name="youtube" size={15} /> WATCH MESSAGE</a>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <a href={`https://www.youtube.com/@ChoiceSouls/search?query=${encodeURIComponent(event.title + " " + event.year)}`} target="_blank" rel="noreferrer" className="text-link event-year-archive-link"><Icon name="youtube" size={15} /> SEE MORE {event.year} VIDEOS</a>
-          </>
-        ) : event.type === "Past" ? (
-          <a href={archiveSearch} target="_blank" rel="noreferrer" className="button button-outline"><Icon name="search" size={16} /> SEARCH OFFICIAL CHANNEL</a>
-        ) : null}
-        {media.length > 0 && <div className="event-detail-gallery">
-          {media.map((image, index) => <button key={`${image}-${index}`} type="button" onClick={() => openLightbox(Math.max(0, lightboxPhotos.indexOf(image)))} aria-label={`View ${event.title} image ${index + 1}`}><img src={image} alt={`${event.title} media ${index + 1}`} loading="lazy" /></button>)}
-        </div>}
+        {recordings.length > 0 && <SectionHeading
+          eyebrow={`Verified ${event.year} media`}
+          title={`${event.year} messages`}
+          text={`These recordings are listed under the ${event.year} Choice Souls Media gathering.`}
+        />}
+        {recordings.length > 0 && <>
+          <div className="event-recording-grid">
+            {recordings.map((sermon) => (
+              <article className="event-recording" key={sermon.id}>
+                <img src={sermon.thumbnail} alt={`${sermon.title} YouTube thumbnail`} loading="lazy" />
+                <div><span>{sermon.year} · {sermon.duration}</span><h3>{sermon.title}</h3><p>{sermon.speaker}</p>
+                  <a href={`https://www.youtube.com/watch?v=${sermon.youtubeId}`} target="_blank" rel="noreferrer" className="text-link"><Icon name="youtube" size={15} /> WATCH MESSAGE</a>
+                </div>
+              </article>
+            ))}
+          </div>
+          <a href={`https://www.youtube.com/@ChoiceSouls/search?query=${encodeURIComponent(event.title + " " + event.year)}`} target="_blank" rel="noreferrer" className="text-link event-year-archive-link"><Icon name="youtube" size={15} /> SEE MORE {event.year} VIDEOS</a>
+        </>}
+        {media.length > 0 && <>
+          <SectionHeading
+            eyebrow={`${event.year} photo archive`}
+            title={`${event.title} in pictures.`}
+            text={event.id === "sent-summit-2026" ? "Relive the conversations, connections, and moments from Marketplace Altars. Select any photo to view it in full." : `Explore moments from ${event.title} ${event.year}. Select any photo to view it in full.`}
+          />
+          <GalleryGrid
+            images={media}
+            imageIndexes={media.map((image) => lightboxPhotos.indexOf(image))}
+            alts={media.map((_, index) => `${event.title} ${event.year} photo ${index + 1}`)}
+            className={`gallery-grid-uniform${media.length > 6 ? " event-photo-grid" : ""}`}
+            openLightbox={openLightbox}
+          />
+        </>}
+        {recordings.length === 0 && media.length === 0 && event.type === "Past" && <a href={archiveSearch} target="_blank" rel="noreferrer" className="button button-outline"><Icon name="search" size={16} /> SEARCH OFFICIAL CHANNEL</a>}
+        {recordings.length === 0 && media.length === 0 && event.type !== "Past" && <SectionHeading eyebrow="Event information" title="Everything you need to attend." text={event.summary} />}
       </section>
     </main>
   )
@@ -2363,9 +2455,12 @@ function Gallery({ openLightbox }: { openLightbox: (n: number) => void }) {
             </button>
           ))}
         </div>
+        <p className="gallery-count" aria-live="polite">{shown.length} {shown.length === 1 ? "photo" : "photos"}</p>
         <GalleryGrid
           images={shown.map((item) => item.src)}
           imageIndexes={shown.map((item) => lightboxPhotos.indexOf(item.src))}
+          alts={shown.map((item) => item.alt)}
+          className="gallery-grid-uniform"
           openLightbox={openLightbox}
         />
       </section>
@@ -3691,20 +3786,29 @@ function BotWidget() {
 
   const reply = useCallback((text: string): BotMessage => {
     const lower = text.toLowerCase()
+    const nextDatedEvent = getSiteEvents()
+      .filter((event) => event.type === "Upcoming" && event.targetDate)
+      .sort((a, b) => new Date(a.targetDate!).getTime() - new Date(b.targetDate!).getTime())[0]
+    const nextEventText = nextDatedEvent
+      ? `${nextDatedEvent.title} on ${nextDatedEvent.date} ${nextDatedEvent.month} ${nextDatedEvent.year}`
+      : "the next gathering"
     if (/\b(hello|hi|hey)\b/.test(lower)) {
       return { from: "bot", text: "Hello! Welcome to Choice Souls Media. I can help with events, sermons, giving, or contacting the team. What would you like to know?" }
     }
     if (lower.includes("contact") || lower.includes("email") || lower.includes("phone")) {
       return { from: "bot", text: `You can email our team at ${CONTACT_EMAIL} or call/WhatsApp ${CONTACT_PHONE}.`, actions: [{ label: "Contact page", href: "/contact" }, { label: "Email the team", href: `mailto:${CONTACT_EMAIL}` }, { label: "WhatsApp", href: WHATSAPP_LINK }] }
     }
-    if (lower.includes("sent summit") || lower.includes("registration") || lower.includes("register")) {
-      return { from: "bot", text: "Sent Summit: Sunday, 15 November 2026 at 3 PM, Radisson Blu, Ozumba Mbadiwe, Victoria Island, Lagos. Register or open the venue in Google Maps.", actions: [{ label: "Register", href: SENT_SUMMIT_REGISTRATION }, { label: "Google Maps", href: SENT_SUMMIT_MAP }, { label: "Events page", href: "/events" }] }
+    if (lower.includes("sent summit")) {
+      return { from: "bot", text: "Sent Summit 2026 has concluded. You can relive Marketplace Altars through the official event photo gallery.", actions: [{ label: "View Sent Summit photos", href: "/gallery" }, { label: "Event archive", href: "/events/sent-summit-2026" }, { label: "Google Maps", href: SENT_SUMMIT_MAP }] }
+    }
+    if (lower.includes("registration") || lower.includes("register")) {
+      return { from: "bot", text: `Sent Summit 2026 has concluded. The next dated gathering is ${nextEventText}. Visit the Events page for current details.`, actions: [{ label: "Browse events", href: "/events" }, ...(nextDatedEvent ? [{ label: nextDatedEvent.title, href: `/events/${nextDatedEvent.id}` }] : [])] }
     }
     if (lower.includes("camp meeting") || lower.includes("kingdomcentric")) {
       return { from: "bot", text: "Annual Camp Meeting is listed for 24 August 2027 at 6 PM at Capstone Resource Centre, Lagos. Check the Events page for details and the countdown.", actions: [{ label: "Events page", href: "/events" }, { label: "Google Maps", href: CAMP_MEETING_MAP }] }
     }
     if (lower.includes("event") || lower.includes("campus invasion") || lower.includes("somebody pray")) {
-      return { from: "bot", text: "The next event is Sent Summit on 15 November 2026 at 3 PM in Lagos. The calendar also lists Camp Meeting, Somebody Pray, Campus Invasion, and past event archives.", actions: [{ label: "Browse events", href: "/events" }, { label: "Sent Summit registration", href: SENT_SUMMIT_REGISTRATION }] }
+      return { from: "bot", text: `The next dated gathering is ${nextEventText}. The calendar also lists upcoming gatherings and past event archives.`, actions: [{ label: "Browse events", href: "/events" }, ...(nextDatedEvent ? [{ label: nextDatedEvent.title, href: `/events/${nextDatedEvent.id}` }] : [])] }
     }
     if (lower.includes("sermon") || lower.includes("youtube") || lower.includes("watch")) {
       return { from: "bot", text: "Browse sermons and message archives on the Sermons page, or visit our YouTube channel.", actions: [{ label: "Sermons", href: "/sermons" }, { label: "YouTube", href: YOUTUBE_CHANNEL }] }
