@@ -654,7 +654,7 @@ const events: EventItem[] = [
     time: "3:00 PM",
     summary: "A focused apostolic gathering where believers explored kingdom influence in the marketplace.",
     message: "Marketplace Altars · Engaging your priesthood in the workplace.",
-    details: "Sent Summit 2026 brought together believers, professionals, founders, and creatives for a practical conversation about carrying kingdom influence into everyday work. Explore the official photo gallery from the gathering.",
+    details: "Sent Summit 2026 brought together believers, professionals, founders, and creatives for a practical conversation about carrying kingdom influence into everyday work. Explore all 63 official photos from the gathering.",
     locationLink: SENT_SUMMIT_MAP,
     watchLink: YOUTUBE_CHANNEL,
     audioLink: "/sermons",
@@ -828,7 +828,20 @@ const events: EventItem[] = [
 
 function getSiteEvents(): EventItem[] {
   const overrides = readSiteContent().events || {}
-  const baseMapped = events.map((event) => ({ ...event, ...overrides[event.id] }))
+  const baseMapped: EventItem[] = events.map((event) => {
+    const merged = { ...event, ...overrides[event.id] }
+    if (event.id !== "sent-summit-2026") return merged
+    return {
+      ...merged,
+      type: "Past",
+      targetDate: undefined,
+      registrationLink: undefined,
+      summary: event.summary,
+      message: event.message,
+      details: event.details,
+      gallery: event.gallery,
+    }
+  })
   const extraEventIds = Object.keys(overrides).filter((id) => !events.some((e) => e.id === id))
   const extraEvents: EventItem[] = extraEventIds.map((id) => {
     const o = overrides[id] || {}
@@ -1299,12 +1312,9 @@ function ProgramsCarousel() {
     }
   }, [])
 
-  const campMeeting =
-    siteEvents.find((e) => e.id === "camp-meeting-2027") ||
-    siteEvents.find((e) => Boolean(e.targetDate)) ||
-    events.find((e) => e.id === "camp-meeting-2027")!
-
-  const upcomingSlides = [campMeeting].filter(Boolean)
+  const upcomingEvents = siteEvents.filter((event) => event.type === "Upcoming" && event.targetDate)
+  const campMeeting = upcomingEvents.find((event) => event.id === "camp-meeting-2027") || upcomingEvents[0]
+  const upcomingSlides = campMeeting ? [campMeeting] : []
   const pastSlides = programSlides.filter((slide) => slide.label.startsWith("PAST EVENT"))
   const total = upcomingSlides.length + pastSlides.length
 
@@ -1417,7 +1427,11 @@ function Home({ openLightbox }: { openLightbox: (n: number) => void }) {
           title="Life, captured in full."
           text="Real people. Real stories. A growing movement."
         />
-        <GalleryGrid images={photos.slice(0, 6)} openLightbox={openLightbox} />
+        <GalleryGrid
+          images={photos.slice(0, 6)}
+          labels={sentSummitFeaturedPhotos.map(() => "Sent Summit 2026")}
+          openLightbox={openLightbox}
+        />
         <div className="center">
           <Link href="/gallery" className="button button-outline">
             EXPLORE THE GALLERY <Icon name="arrow" size={17} />
@@ -1585,6 +1599,7 @@ function EventsPreview() {
                   <b>{e.date}</b>
                   <span>{e.month}</span>
                 </span>
+                <span className={`event-status-badge${e.type === "Past" ? " past" : ""}`}>{e.type}</span>
               </div>
               <div>
                 <span>
@@ -1593,7 +1608,7 @@ function EventsPreview() {
                 </span>
                 <h3>{e.title}</h3>
                 <Link href={`/events/${e.id}`}>
-                  VIEW EXPERIENCE <Icon name="arrow" size={15} />
+                  {e.type === "Past" ? "VIEW ARCHIVE" : "VIEW EXPERIENCE"} <Icon name="arrow" size={15} />
                 </Link>
               </div>
             </article>
@@ -1609,12 +1624,14 @@ function GalleryGrid({
   openLightbox,
   imageIndexes,
   alts,
+  labels,
   className = "",
 }: {
   images: string[]
   openLightbox: (n: number) => void
   imageIndexes?: number[]
   alts?: string[]
+  labels?: string[]
   className?: string
 }) {
   return (
@@ -1624,9 +1641,10 @@ function GalleryGrid({
           key={`${p}-${i}`}
           className={`gallery-item g${i + 1}`}
           onClick={() => openLightbox(imageIndexes?.[i] ?? i)}
-          aria-label={alts?.[i] ? `Open ${alts[i]}` : `Open gallery photo ${i + 1}`}
+          aria-label={alts?.[i] ? `Open ${alts[i]}` : labels?.[i] ? `Open ${labels[i]}` : `Open gallery photo ${i + 1}`}
         >
-          <img src={p} alt={alts?.[i] ?? `CSM community moment ${i + 1}`} loading="lazy" />
+          <img src={p} alt={alts?.[i] ?? labels?.[i] ?? `CSM community moment ${i + 1}`} loading="lazy" />
+          {labels?.[i] && <small className="gallery-caption" aria-hidden="true">{labels[i]}</small>}
           <span>
             VIEW <Icon name="arrow" size={15} />
           </span>
@@ -2074,12 +2092,15 @@ function EventDetailPage({ eventId, openLightbox }: { eventId: string; openLight
           <SectionHeading
             eyebrow={`${event.year} photo archive`}
             title={`${event.title} in pictures.`}
-            text={event.id === "sent-summit-2026" ? "Relive the conversations, connections, and moments from Marketplace Altars. Select any photo to view it in full." : `Explore moments from ${event.title} ${event.year}. Select any photo to view it in full.`}
+            text={event.id === "sent-summit-2026" ? "Relive the conversations, connections, and moments from Marketplace Altars. Explore all 63 official photos from the gathering. Select any photo to view it in full." : `Explore moments from ${event.title} ${event.year}. Select any photo to view it in full.`}
           />
           <GalleryGrid
             images={media}
             imageIndexes={media.map((image) => lightboxPhotos.indexOf(image))}
             alts={media.map((_, index) => `${event.title} ${event.year} photo ${index + 1}`)}
+            labels={media.map((_, index) => event.id === "sent-summit-2026"
+              ? index === 0 ? "Sent Summit poster" : `Sent Summit · Photo ${String(index).padStart(2, "0")}`
+              : `${event.title} ${event.year}`)}
             className={`gallery-grid-uniform${media.length > 6 ? " event-photo-grid" : ""}`}
             openLightbox={openLightbox}
           />
@@ -2460,6 +2481,7 @@ function Gallery({ openLightbox }: { openLightbox: (n: number) => void }) {
           images={shown.map((item) => item.src)}
           imageIndexes={shown.map((item) => lightboxPhotos.indexOf(item.src))}
           alts={shown.map((item) => item.alt)}
+          labels={shown.map((item) => `${item.event} ${item.year}`)}
           className="gallery-grid-uniform"
           openLightbox={openLightbox}
         />
