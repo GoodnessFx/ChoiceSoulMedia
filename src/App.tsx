@@ -3,12 +3,13 @@ import logo from "./assets/csmreallogo-removebg.png"
 import aboutImg1 from "./assets/choiceaboutimage.jpeg"
 import aboutImg2 from "./assets/choiceaboutimage2.jpeg"
 import ubaAccountImg from "./assets/uba-account.png"
+import { campMeetingDay1Photos, campMeetingDay2Photos, campMeetingDay4Photos, somebodyPrayPhotos } from "./media"
 const adminPath = "/xk9-admin-console-7f3a"
 
 type GalleryItem = {
   id: string
   src: string
-  category: "All" | "Summits" | "Camp Meeting" | "Leadership" | "Archive"
+  category: "All" | "Summits" | "Camp Meeting" | "Prayer" | "Leadership" | "Archive"
   event: string
   year: string
   alt: string
@@ -257,7 +258,21 @@ function optimizeImageUpload(file: File) {
 
 // Hero and event visuals
 const CSM_IMAGES = {
-  hero: [aboutImg1, aboutImg2],
+  hero: [
+    "/heroes/sent-summit-audience.webp",
+    "/heroes/sent-summit-worship.webp",
+    "/heroes/camp-day-1-worship.webp",
+    "/heroes/camp-day-1-prayer.webp",
+    "/heroes/camp-day-2-connection.webp",
+    "/heroes/camp-day-2-worship.webp",
+    "/heroes/camp-day-2-praise.webp",
+    "/heroes/camp-day-4-worship.webp",
+    "/heroes/camp-day-4-community.webp",
+    "/heroes/camp-day-4-praise.webp",
+    "/heroes/somebody-pray-outdoor.webp",
+    "/heroes/somebody-pray-community.webp",
+    aboutImg1,
+  ],
   events: [
     "/sent-summit-poster.png",
     aboutImg1,
@@ -266,6 +281,29 @@ const CSM_IMAGES = {
     "https://img.youtube.com/vi/duNrqnjWZ6A/maxresdefault.jpg",
     "https://img.youtube.com/vi/UWNyyteMj7g/hqdefault.jpg",
   ],
+}
+
+function resolveHeroImages(images?: string[]) {
+  const customImages = images?.filter(Boolean) || []
+  if (!customImages.length) return CSM_IMAGES.hero
+  if (customImages.length === 2 && customImages[0] === aboutImg1 && customImages[1] === aboutImg2) {
+    return CSM_IMAGES.hero
+  }
+  return customImages
+}
+
+function galleryThumbnail(src: string) {
+  const sentSummit = src.match(/^\/sent-summit\/([^/]+)\.JPG$/)
+  if (sentSummit) return `/sent-summit/thumbs/${sentSummit[1]}.webp`
+  const eventMedia = src.match(/^(\/media\/(?:[^/]+\/)?[^/]+)\/\d{3}\.webp$/)
+  if (eventMedia) return `${eventMedia[1]}/thumbs/${src.split("/").pop()}`
+  return src
+}
+
+function heroMobileSource(src: string) {
+  return src.startsWith("/heroes/") && src.endsWith(".webp")
+    ? src.replace(/\.webp$/, "-mobile.webp")
+    : src
 }
 
 const sentSummitPhotoFiles = [
@@ -344,8 +382,38 @@ const sentSummitGalleryItems: GalleryItem[] = sentSummitPhotos.map((src, index) 
   alt: `Sent Summit 2026 conference photo ${index + 1}`,
 }))
 
+const meetingGalleryItems = (
+  images: string[],
+  id: string,
+  event: string,
+  category: GalleryItem["category"],
+  year = "2026",
+): GalleryItem[] => images.map((src, index) => ({
+  id: `${id}-${index + 1}`,
+  src,
+  category,
+  event,
+  year,
+  alt: `${event} ${year} photo ${index + 1}`,
+}))
+
+const campMeetingGalleryItems = [
+  ...meetingGalleryItems(campMeetingDay1Photos, "camp-day-1", "Camp Meeting · Day 1", "Camp Meeting"),
+  ...meetingGalleryItems(campMeetingDay2Photos, "camp-day-2", "Camp Meeting · Day 2", "Camp Meeting"),
+  ...meetingGalleryItems(campMeetingDay4Photos, "camp-day-4", "Camp Meeting · Day 4", "Camp Meeting"),
+]
+const somebodyPrayGalleryItems = meetingGalleryItems(
+  somebodyPrayPhotos,
+  "somebody-pray-2019",
+  "Somebody Pray",
+  "Prayer",
+  "2019",
+)
+
 const galleryItems: GalleryItem[] = [
   ...sentSummitGalleryItems,
+  ...campMeetingGalleryItems,
+  ...somebodyPrayGalleryItems,
   {
     id: "sent-summit-poster",
     src: "/sent-summit-poster.png",
@@ -420,6 +488,7 @@ const galleryItems: GalleryItem[] = [
   },
 ]
 
+const galleryEventFilters = ["All", ...new Set(galleryItems.map((item) => item.event))]
 const photos = [...sentSummitFeaturedPhotos, ...galleryItems.map((item) => item.src)]
 
 // CSM program slides
@@ -735,6 +804,60 @@ const events: EventItem[] = [
     gallery: ["https://img.youtube.com/vi/UWNyyteMj7g/maxresdefault.jpg", aboutImg1],
   },
   {
+    id: "camp-meeting-2026-day-1",
+    date: "25",
+    month: "AUG",
+    year: "2026",
+    title: "Camp Meeting · Day 1",
+    theme: "A generation gathered in God's presence",
+    place: "Lagos, Nigeria",
+    type: "Past",
+    image: campMeetingDay1Photos[0],
+    time: "Day 1 archive",
+    summary: "Worship, prayer, ministry, and community moments from the opening day of the 2026 camp meeting.",
+    message: "Day one of the 2026 camp meeting archive.",
+    details: "Explore all 25 official photos from day one, including worship, ministry, and moments of connection between sessions.",
+    watchLink: YOUTUBE_CHANNEL,
+    audioLink: "/sermons",
+    gallery: campMeetingDay1Photos,
+  },
+  {
+    id: "camp-meeting-2026-day-2",
+    date: "26",
+    month: "AUG",
+    year: "2026",
+    title: "Camp Meeting · Day 2",
+    theme: "Continuing in worship and the word",
+    place: "Lagos, Nigeria",
+    type: "Past",
+    image: campMeetingDay2Photos[0],
+    time: "Day 2 archive",
+    summary: "The full day-two archive captures the evening gathering, worship, ministry, and the wider camp community.",
+    message: "Day two of the 2026 camp meeting archive.",
+    details: "Explore all 199 official photos from day two. The gallery loads lightweight previews first and opens the larger photo only when selected.",
+    watchLink: YOUTUBE_CHANNEL,
+    audioLink: "/sermons",
+    gallery: campMeetingDay2Photos,
+  },
+  {
+    id: "camp-meeting-2026-day-4",
+    date: "28",
+    month: "AUG",
+    year: "2026",
+    title: "Camp Meeting · Day 4",
+    theme: "Show 4th — the final gathering",
+    place: "Lagos, Nigeria",
+    type: "Past",
+    image: campMeetingDay4Photos[0],
+    time: "Day 4 archive",
+    summary: "Show 4th brought the 2026 camp meeting to a celebratory close with worship, ministry, and community.",
+    message: "Show 4th from the 2026 camp meeting.",
+    details: "Explore all 221 official Show 4th photos, with fast-loading previews and full-size viewing in the photo viewer.",
+    watchLink: YOUTUBE_CHANNEL,
+    audioLink: "/sermons",
+    gallery: campMeetingDay4Photos,
+  },
+  {
     id: "apostolos-2025",
     date: "26",
     month: "AUG",
@@ -789,6 +912,24 @@ const events: EventItem[] = [
     gallery: ["https://img.youtube.com/vi/duNrqnjWZ6A/hqdefault.jpg", aboutImg2],
   },
   {
+    id: "somebody-pray-2019",
+    date: "15",
+    month: "JUN",
+    year: "2019",
+    title: "Somebody Pray",
+    theme: "An atmosphere for prevailing prayer",
+    place: "Lagos, Nigeria",
+    type: "Past",
+    image: somebodyPrayPhotos[0],
+    time: "Prayer archive",
+    summary: "A past Somebody Pray gathering preserved through worship, intercession, ministry, and moments of shared burden.",
+    message: "An archive of a past Somebody Pray gathering.",
+    details: "Explore all 65 official photos from the 15 June 2019 Somebody Pray gathering. Select any preview to open the larger image.",
+    watchLink: YOUTUBE_CHANNEL,
+    audioLink: "/sermons",
+    gallery: somebodyPrayPhotos,
+  },
+  {
     id: "culture-shift-2022",
     date: "24",
     month: "AUG",
@@ -826,19 +967,29 @@ const events: EventItem[] = [
   },
 ]
 
+const preservedArchiveIds = new Set([
+  "sent-summit-2026",
+  "camp-meeting-2026-day-1",
+  "camp-meeting-2026-day-2",
+  "camp-meeting-2026-day-4",
+  "somebody-pray-2019",
+])
+
 function getSiteEvents(): EventItem[] {
   const overrides = readSiteContent().events || {}
   const baseMapped: EventItem[] = events.map((event) => {
     const merged = { ...event, ...overrides[event.id] }
-    if (event.id !== "sent-summit-2026") return merged
+    if (!preservedArchiveIds.has(event.id)) return merged
     return {
       ...merged,
       type: "Past",
       targetDate: undefined,
       registrationLink: undefined,
-      summary: event.summary,
-      message: event.message,
-      details: event.details,
+      ...(event.id === "sent-summit-2026" ? {
+        summary: event.summary,
+        message: event.message,
+        details: event.details,
+      } : {}),
       gallery: event.gallery,
     }
   })
@@ -1447,7 +1598,22 @@ function Home({ openLightbox }: { openLightbox: (n: number) => void }) {
 function HeroFull() {
   const [imgIndex, setImgIndex] = useState(0)
   const [content, setContent] = useState<SiteContentOverrides>(() => readSiteContent())
-  const heroImages = content.heroImages?.length ? content.heroImages : CSM_IMAGES.hero
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 640px)").matches)
+  const [pendingIndex, setPendingIndex] = useState<number | null>(null)
+  const [loaded, setLoaded] = useState<Set<number>>(() => new Set([0]))
+  const loadedRef = useRef<Set<number>>(new Set([0]))
+  const pendingLoadsRef = useRef<Map<string, Promise<boolean>>>(new Map())
+  const loadGenerationRef = useRef(0)
+  const transitionRequestRef = useRef(0)
+  const imgIndexRef = useRef(0)
+  const mountedRef = useRef(true)
+  const heroImages = resolveHeroImages(content.heroImages)
+  const heroKey = heroImages.join("|")
+  const imageSource = (index: number) => {
+    const source = heroImages[index]
+    return source ? isMobile ? heroMobileSource(source) : source : ""
+  }
+
   useEffect(() => {
     const update = () => setContent(readSiteContent())
     window.addEventListener("csm-content-updated", update)
@@ -1457,18 +1623,136 @@ function HeroFull() {
       window.removeEventListener("storage", update)
     }
   }, [])
+
   useEffect(() => {
-    const id = setInterval(() => setImgIndex((i) => (i + 1) % heroImages.length), 6000)
-    return () => clearInterval(id)
-  }, [heroImages.length])
+    const media = window.matchMedia("(max-width: 640px)")
+    const update = () => setIsMobile(media.matches)
+    media.addEventListener("change", update)
+    return () => media.removeEventListener("change", update)
+  }, [])
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => { mountedRef.current = false }
+  }, [])
+
+  const loadSlide = useCallback((index: number) => {
+    if (loadedRef.current.has(index)) return Promise.resolve(true)
+    const source = imageSource(index)
+    if (!source) return Promise.resolve(false)
+    const generation = loadGenerationRef.current
+    const requestKey = `${generation}:${index}`
+    const pending = pendingLoadsRef.current.get(requestKey)
+    if (pending) return pending
+    const request = new Promise<boolean>((resolve) => {
+      const image = new Image()
+      let settled = false
+      const finish = (ready: boolean) => {
+        if (settled) return
+        settled = true
+        image.onload = null
+        image.onerror = null
+        pendingLoadsRef.current.delete(requestKey)
+        if (!mountedRef.current || generation !== loadGenerationRef.current) return resolve(false)
+        if (ready) {
+          const next = new Set(loadedRef.current)
+          next.add(index)
+          loadedRef.current = next
+          setLoaded(next)
+        }
+        resolve(ready)
+      }
+      image.onload = () => finish(true)
+      image.onerror = () => finish(false)
+      image.src = source
+    })
+    pendingLoadsRef.current.set(requestKey, request)
+    return request
+  }, [heroKey, isMobile])
+
+  useEffect(() => {
+    loadGenerationRef.current += 1
+    transitionRequestRef.current += 1
+    pendingLoadsRef.current.clear()
+    const initial = new Set([0])
+    loadedRef.current = initial
+    setLoaded(initial)
+    imgIndexRef.current = 0
+    setImgIndex(0)
+    setPendingIndex(null)
+    void loadSlide(0)
+    void loadSlide(1)
+  }, [heroKey, loadSlide])
+
+  useEffect(() => {
+    if (pendingIndex !== null || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let stopped = false
+    let timeoutId = 0
+    const schedule = () => {
+      timeoutId = window.setTimeout(async () => {
+        const next = (imgIndexRef.current + 1) % heroImages.length
+        const requestId = ++transitionRequestRef.current
+        const ready = await loadSlide(next)
+        if (!stopped && ready && requestId === transitionRequestRef.current) {
+          imgIndexRef.current = next
+          setImgIndex(next)
+        }
+        if (!stopped) schedule()
+      }, 6500)
+    }
+    schedule()
+    return () => {
+      stopped = true
+      window.clearTimeout(timeoutId)
+    }
+  }, [heroImages.length, loadSlide, pendingIndex])
+
+  useEffect(() => {
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(() => {
+          void loadSlide((imgIndex + 1) % heroImages.length)
+          void loadSlide((imgIndex + 2) % heroImages.length)
+        })
+      : window.setTimeout(() => {
+          void loadSlide((imgIndex + 1) % heroImages.length)
+          void loadSlide((imgIndex + 2) % heroImages.length)
+        }, 1200)
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle)
+      else window.clearTimeout(idle)
+    }
+  }, [imgIndex, heroImages.length, loadSlide])
+
+  const goTo = (index: number) => {
+    if (index < 0 || index >= heroImages.length) return
+    const requestId = ++transitionRequestRef.current
+    if (index === imgIndex) {
+      setPendingIndex(null)
+      return
+    }
+    setPendingIndex(index)
+    void loadSlide(index).then((ready) => {
+      if (!mountedRef.current || requestId !== transitionRequestRef.current) return
+      setPendingIndex(null)
+      if (!ready) return
+      imgIndexRef.current = index
+      setImgIndex(index)
+    })
+  }
 
   return (
     <section className="hero-full">
+      <div
+        className="hero-bg-base"
+        style={{ backgroundImage: `url(${imageSource(0)})` }}
+        aria-hidden="true"
+      />
       {heroImages.map((p, i) => (
         <div
-          key={p}
-          className={`hero-bg-slide ${i === imgIndex ? "active" : ""}`}
-          style={{ backgroundImage: `url(${p})`, backgroundPosition: "center top" }}
+          key={`${heroKey}-${i}`}
+          className={`hero-bg-slide ${i === imgIndex && loaded.has(i) ? "active" : ""}`}
+          style={{ backgroundImage: loaded.has(i) ? `url(${imageSource(i)})` : undefined }}
+          aria-hidden="true"
         />
       ))}
       <div className="hero-full-overlay" />
@@ -1481,15 +1765,16 @@ function HeroFull() {
           {content.heroDescription || "Choice Souls Media is a global interdenominational network of believers and ministries committed to raising a generation that takes God's word to the nations."}
         </p>
       </div>
-      {/* Dot indicators */}
       <div className="hero-counter">
         <div className="hero-counter-dots">
           {heroImages.map((_, i) => (
             <button
               key={i}
+              type="button"
               className={`hero-dot ${i === imgIndex ? "active" : ""}`}
-              onClick={() => setImgIndex(i)}
-              aria-label={`Photo ${i + 1}`}
+              onClick={() => goTo(i)}
+              aria-label={`Show hero photo ${i + 1} of ${heroImages.length}`}
+              aria-current={i === imgIndex ? "true" : undefined}
             />
           ))}
         </div>
@@ -1594,7 +1879,7 @@ function EventsPreview() {
           {previewEvents.map((e) => (
             <article className="event-card" key={e.title}>
               <div className="event-photo">
-                <img src={e.image} alt="" loading="lazy" />
+                <img src={galleryThumbnail(e.image)} alt="" loading="lazy" decoding="async" />
                 <span className={`date-badge${e.date === "TBA" ? " date-badge-tba" : ""}`}>
                   <b>{e.date}</b>
                   <span>{e.month}</span>
@@ -1626,6 +1911,8 @@ function GalleryGrid({
   alts,
   labels,
   className = "",
+  pageSize,
+  resetKey,
 }: {
   images: string[]
   openLightbox: (n: number) => void
@@ -1633,24 +1920,49 @@ function GalleryGrid({
   alts?: string[]
   labels?: string[]
   className?: string
+  pageSize?: number
+  resetKey?: string
 }) {
+  const [visibleCount, setVisibleCount] = useState(pageSize ?? images.length)
+  useEffect(() => {
+    setVisibleCount(pageSize ?? images.length)
+  }, [resetKey, pageSize, images.length])
+  const visibleImages = images.slice(0, visibleCount)
+
   return (
-    <Reveal stagger className={`gallery-grid ${className}`.trim()}>
-      {images.map((p, i) => (
-        <button
-          key={`${p}-${i}`}
-          className={`gallery-item g${i + 1}`}
-          onClick={() => openLightbox(imageIndexes?.[i] ?? i)}
-          aria-label={alts?.[i] ? `Open ${alts[i]}` : labels?.[i] ? `Open ${labels[i]}` : `Open gallery photo ${i + 1}`}
-        >
-          <img src={p} alt={alts?.[i] ?? labels?.[i] ?? `CSM community moment ${i + 1}`} loading="lazy" />
-          {labels?.[i] && <small className="gallery-caption" aria-hidden="true">{labels[i]}</small>}
-          <span>
-            VIEW <Icon name="arrow" size={15} />
-          </span>
-        </button>
-      ))}
-    </Reveal>
+    <>
+      <Reveal stagger className={`gallery-grid ${className}`.trim()}>
+        {visibleImages.map((p, i) => (
+          <button
+            key={`${p}-${i}`}
+            className={`gallery-item g${i + 1}`}
+            onClick={() => openLightbox(imageIndexes?.[i] ?? i)}
+            aria-label={alts?.[i] ? `Open ${alts[i]}` : labels?.[i] ? `Open ${labels[i]}` : `Open gallery photo ${i + 1}`}
+          >
+            <img
+              src={galleryThumbnail(p)}
+              alt={alts?.[i] ?? labels?.[i] ?? `CSM community moment ${i + 1}`}
+              width="640"
+              height="480"
+              loading={i < 4 ? "eager" : "lazy"}
+              decoding="async"
+              fetchPriority={i === 0 ? "high" : "auto"}
+            />
+            {labels?.[i] && <small className="gallery-caption" aria-hidden="true">{labels[i]}</small>}
+            <span>
+              VIEW <Icon name="arrow" size={15} />
+            </span>
+          </button>
+        ))}
+      </Reveal>
+      {visibleCount < images.length && (
+        <div className="center gallery-load-more">
+          <button type="button" className="button button-outline" onClick={() => setVisibleCount((count) => count + (pageSize ?? 24))}>
+            LOAD MORE PHOTOS <Icon name="arrow" size={17} />
+          </button>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -2027,7 +2339,7 @@ function EventDetailPage({ eventId, openLightbox }: { eventId: string; openLight
     : event.id === "apostolos-2025"
       ? sermons.filter((sermon) => sermon.year === "2025")
       : []
-  const media = event.id === "sent-summit-2026" || event.id === "go-2026" || event.id === "apostolos-2025" ? event.gallery : []
+  const media = preservedArchiveIds.has(event.id) || event.id === "go-2026" || event.id === "apostolos-2025" ? event.gallery : []
   const mapsEmbed = `https://www.google.com/maps?q=${encodeURIComponent(event.place)}&output=embed`
   const archiveSearch = `https://www.youtube.com/@ChoiceSouls/search?query=${encodeURIComponent(`${event.title} ${event.year}`)}`
 
@@ -2042,7 +2354,7 @@ function EventDetailPage({ eventId, openLightbox }: { eventId: string; openLight
             <p className="event-detail-theme">{event.theme}</p>
             <p>{event.details}</p>
           </div>
-          <img src={event.image} alt={`${event.title} event artwork`} />
+          <img src={galleryThumbnail(event.image)} alt={`${event.title} event artwork`} decoding="async" fetchPriority="high" />
         </div>
         <div className="event-detail-facts">
           <span><Icon name="calendar" size={17} /> {event.date} {event.month} {event.year} · {event.time}</span>
@@ -2100,8 +2412,10 @@ function EventDetailPage({ eventId, openLightbox }: { eventId: string; openLight
             alts={media.map((_, index) => `${event.title} ${event.year} photo ${index + 1}`)}
             labels={media.map((_, index) => event.id === "sent-summit-2026"
               ? index === 0 ? "Sent Summit poster" : `Sent Summit · Photo ${String(index).padStart(2, "0")}`
-              : `${event.title} ${event.year}`)}
+              : `${event.title} · Photo ${String(index + 1).padStart(2, "0")}`)}
             className={`gallery-grid-uniform${media.length > 6 ? " event-photo-grid" : ""}`}
+            pageSize={24}
+            resetKey={event.id}
             openLightbox={openLightbox}
           />
         </>}
@@ -2455,8 +2769,12 @@ function FAQsPage() {
 
 function Gallery({ openLightbox }: { openLightbox: (n: number) => void }) {
   const [filter, setFilter] = useState("All")
-  const categories = ["All", "Summits", "Camp Meeting", "Leadership", "Archive"]
-  const shown = galleryItems.filter((item) => filter === "All" || item.category === filter)
+  const [eventFilter, setEventFilter] = useState("All")
+  const categories = ["All", "Summits", "Camp Meeting", "Prayer", "Leadership", "Archive"]
+  const shown = galleryItems.filter((item) =>
+    (filter === "All" || item.category === filter)
+    && (eventFilter === "All" || item.event === eventFilter),
+  )
   return (
     <main id="main">
       <PageHero
@@ -2465,16 +2783,27 @@ function Gallery({ openLightbox }: { openLightbox: (n: number) => void }) {
         text="A visual record of brave conversations, joyful connection, and the moments between the moments."
       />
       <section className="section page-shell">
-        <div className="filters gallery-filters">
-          {categories.map((f) => (
-            <button
-              key={f}
-              className={filter === f ? "active" : ""}
-              onClick={() => setFilter(f)}
-            >
-              {f}
-            </button>
-          ))}
+        <div className="gallery-filter-controls">
+          <div className="filters gallery-filters">
+            {categories.map((category) => (
+              <button
+                key={category}
+                className={filter === category ? "active" : ""}
+                onClick={() => {
+                  setFilter(category)
+                  setEventFilter("All")
+                }}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+          <label className="gallery-event-filter">
+            <span>Event</span>
+            <select value={eventFilter} onChange={(event) => setEventFilter(event.target.value)}>
+              {galleryEventFilters.map((event) => <option key={event} value={event}>{event}</option>)}
+            </select>
+          </label>
         </div>
         <p className="gallery-count" aria-live="polite">{shown.length} {shown.length === 1 ? "photo" : "photos"}</p>
         <GalleryGrid
@@ -2483,6 +2812,8 @@ function Gallery({ openLightbox }: { openLightbox: (n: number) => void }) {
           alts={shown.map((item) => item.alt)}
           labels={shown.map((item) => `${item.event} ${item.year}`)}
           className="gallery-grid-uniform"
+          pageSize={24}
+          resetKey={`${filter}-${eventFilter}`}
           openLightbox={openLightbox}
         />
       </section>
@@ -3271,17 +3602,18 @@ function SiteContentEditor() {
         <label className="admin-edit-field"><span>Headline</span><input value={content.heroTitle || "Raising souls for God's Kingdom."} onChange={(event) => update({ heroTitle: event.target.value })} /></label>
         <label className="admin-edit-field"><span>Introduction</span><textarea rows={3} value={content.heroDescription || "Choice Souls Media is a global interdenominational network of believers and ministries committed to raising a generation that takes God's word to the nations."} onChange={(event) => update({ heroDescription: event.target.value })} /></label>
         <div className="admin-hero-upload-grid">
-          {[0, 1].map((index) => {
-            const image = content.heroImages?.[index] || CSM_IMAGES.hero[index]
+          {CSM_IMAGES.hero.map((_, index) => {
+            const currentImages = resolveHeroImages(content.heroImages)
+            const image = currentImages[index]
             return <div key={index}>{uploadField(`Hero image ${index + 1}`, image, async (value) => {
-              const heroImages = [...(content.heroImages || CSM_IMAGES.hero)]
+              const heroImages = [...currentImages]
               heroImages[index] = value
               update({ heroImages })
             })}<button type="button" className="admin-text-action" onClick={() => {
-              const heroImages = [...(content.heroImages || CSM_IMAGES.hero)]
+              const heroImages = [...currentImages]
               heroImages[index] = CSM_IMAGES.hero[index]
               update({ heroImages })
-            }}>Restore default portrait</button></div>
+            }}>Restore default image</button></div>
           })}
         </div>
       </section>
@@ -3949,6 +4281,13 @@ function Lightbox({
     window.addEventListener("keydown", key)
     return () => window.removeEventListener("keydown", key)
   }, [index, close, setIndex])
+  useEffect(() => {
+    if (index === null) return
+    const next = new Image()
+    const previous = new Image()
+    next.src = lightboxPhotos[(index + 1) % lightboxPhotos.length]
+    previous.src = lightboxPhotos[(index - 1 + lightboxPhotos.length) % lightboxPhotos.length]
+  }, [index])
   if (index === null) return null
   return (
     <div
@@ -3967,7 +4306,7 @@ function Lightbox({
       >
         ←
       </button>
-      <img src={lightboxPhotos[index]} alt={`CSM media ${index + 1}`} />
+      <img src={lightboxPhotos[index]} alt={`CSM media ${index + 1}`} decoding="async" fetchPriority="high" />
       <button
         className="lightbox-next"
         onClick={() => setIndex((index + 1) % lightboxPhotos.length)}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'csm-app-v2'
+const CACHE_NAME = 'csm-app-v4'
 const APP_SHELL = ['/', '/site.webmanifest', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', (event) => {
@@ -23,13 +23,21 @@ self.addEventListener('fetch', (event) => {
   }
 
   const url = new URL(request.url)
-  if (!url.pathname.startsWith('/assets/')) return
+  const cacheableImage = url.pathname.startsWith('/assets/')
+    || url.pathname.startsWith('/media/')
+    || url.pathname.startsWith('/sent-summit/')
+    || url.pathname.startsWith('/heroes/')
+  if (!cacheableImage) return
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cached = await cache.match(request)
       if (cached) return cached
       const response = await fetch(request)
-      if (response.ok) await cache.put(request, response.clone())
+      if (response.ok) {
+        await cache.put(request, response.clone())
+        const keys = await cache.keys()
+        if (keys.length > 240) await cache.delete(keys[0])
+      }
       return response
     })
   )
