@@ -649,6 +649,42 @@ const sermons = [
   },
 ]
 
+const instagramVideos = [
+  {
+    id: "DMVoUpXi2xO",
+    title: "Apostolos 2025 — The sent ones are gathering",
+    series: "Camp Meeting 2025",
+    caption: "A generation trained and released for the Kingdom mandate.",
+    date: "20 Jul 2025",
+    duration: "0:09",
+    src: "/instagram/DMVoUpXi2xO.mp4",
+    poster: "/instagram/DMVoUpXi2xO.webp",
+    url: "https://www.instagram.com/reel/DMVoUpXi2xO/",
+  },
+  {
+    id: "DMTOfyjCawS",
+    title: "Pastor Olushola Okodugha at Camp Meeting",
+    series: "Apostolos 2025",
+    caption: "A preview of the ministry awaiting the gathered ones.",
+    date: "19 Jul 2025",
+    duration: "1:00",
+    src: "/instagram/DMTOfyjCawS.mp4",
+    poster: "/instagram/DMTOfyjCawS.webp",
+    url: "https://www.instagram.com/reel/DMTOfyjCawS/",
+  },
+  {
+    id: "DMQliJXiFrS",
+    title: "Apostle Isi Igenegba at Camp Meeting",
+    series: "Apostolos 2025",
+    caption: "Apostolic fire for a generation ready to take its place.",
+    date: "18 Jul 2025",
+    duration: "0:39",
+    src: "/instagram/DMQliJXiFrS.mp4",
+    poster: "/instagram/DMQliJXiFrS.webp",
+    url: "https://www.instagram.com/reel/DMQliJXiFrS/",
+  },
+]
+
 const testimonies = [
   {
     name: "Samuel O.",
@@ -1572,6 +1608,7 @@ function Home({ openLightbox }: { openLightbox: (n: number) => void }) {
       <ProgramsCarousel />
       <EventsPreview />
       <FeaturedSermons />
+      <FeaturedInstagramVideos />
       <section className="section page-shell">
         <SectionHeading
           eyebrow="Moments that matter"
@@ -1843,6 +1880,105 @@ function FeaturedSermons() {
                 </span>
               </button>
             ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function FeaturedInstagramVideos() {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const activeVideo = instagramVideos[activeIndex]
+
+  useEffect(() => {
+    setIsPlaying(false)
+  }, [activeIndex])
+
+  const playVideo = () => {
+    void videoRef.current?.play().catch(() => setIsPlaying(false))
+  }
+
+  return (
+    <section className="section cinematic-section">
+      <div className="page-shell">
+        <div className="heading-row cinematic-heading-row">
+          <SectionHeading
+            eyebrow="From our Instagram"
+            title="Stories in motion."
+            text="Watch the moments, voices, and gatherings that are shaping our community."
+          />
+          <a href={INSTAGRAM_LINK} target="_blank" rel="noreferrer" className="text-link">
+            FOLLOW @CHOICESOULS <Icon name="externalLink" size={16} />
+          </a>
+        </div>
+        <div className="cinematic-layout">
+          <div className="cinematic-stage">
+            <div className="cinematic-backdrop" aria-hidden="true">
+              <img src={activeVideo.poster} alt="" loading="lazy" decoding="async" />
+            </div>
+            <div className="cinematic-shade" aria-hidden="true" />
+            <video
+              key={activeVideo.id}
+              ref={videoRef}
+              className="cinematic-video"
+              src={activeVideo.src}
+              poster={activeVideo.poster}
+              controls
+              playsInline
+              preload="none"
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
+              onEnded={() => setIsPlaying(false)}
+              aria-label={activeVideo.title}
+            />
+            {!isPlaying && (
+              <button
+                type="button"
+                className="cinematic-play"
+                onClick={playVideo}
+                aria-label={`Play ${activeVideo.title}`}
+              >
+                <Icon name="play" size={34} />
+              </button>
+            )}
+            <div className="cinematic-stage-label" aria-hidden="true">
+              <span>Now showing</span>
+              <b>{activeVideo.series}</b>
+            </div>
+          </div>
+          <div className="cinematic-sidebar">
+            <div className="cinematic-sidebar-heading">
+              <span>Featured Reels</span>
+              <small>Select a story to watch</small>
+            </div>
+            <div className="cinematic-reel-strip">
+              {instagramVideos.map((video, index) => (
+                <button
+                  key={video.id}
+                  type="button"
+                  className={`cinematic-reel ${index === activeIndex ? "active" : ""}`}
+                  onClick={() => setActiveIndex(index)}
+                  aria-pressed={index === activeIndex}
+                  aria-label={`Show ${video.title}`}
+                >
+                  <span className="cinematic-reel-thumb">
+                    <img src={video.poster} alt="" loading="lazy" decoding="async" />
+                    <span className="cinematic-reel-play"><Icon name="play" size={15} /></span>
+                  </span>
+                  <span className="cinematic-reel-info">
+                    <small>{video.date} · {video.duration}</small>
+                    <b>{video.title}</b>
+                    <span>{video.caption}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <a href={activeVideo.url} target="_blank" rel="noreferrer" className="cinematic-original">
+              VIEW THIS REEL ON INSTAGRAM <Icon name="externalLink" size={15} />
+            </a>
           </div>
         </div>
       </div>
