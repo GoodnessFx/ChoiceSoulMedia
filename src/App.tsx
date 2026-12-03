@@ -1911,7 +1911,7 @@ function FeaturedInstagramVideos() {
             text="Watch the moments, voices, and gatherings that are shaping our community."
           />
           <a href={INSTAGRAM_LINK} target="_blank" rel="noreferrer" className="text-link">
-            FOLLOW @CHOICESOULS <Icon name="externalLink" size={16} />
+            FOLLOW @CHOICESOULS_ <Icon name="externalLink" size={16} />
           </a>
         </div>
         <div className="cinematic-layout">
