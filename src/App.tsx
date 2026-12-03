@@ -4069,7 +4069,7 @@ function AdminShell() {
                   ["Phone","+234 817 201 3060"],
                   ["Venue","Capstone Resource Centre, Lagos"],
                   ["YouTube","@ChoiceSouls"],
-                  ["Instagram","@choicesouls"],
+                  ["Instagram","@choicesouls_"],
                   ["Facebook","Choice Souls Media"],
                 ].map(([k,v]) => (
                   <div key={k} className="admin-setting-row">
