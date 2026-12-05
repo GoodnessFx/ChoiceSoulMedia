@@ -4419,7 +4419,15 @@ function BotWidget() {
     if (lower.includes("partner") || lower.includes("donat") || lower.includes("give") || lower.includes("uba") || lower.includes("account")) {
       return { from: "bot", text: "You can give through the Partner page, or by UBA transfer to Choice Souls Media, account 1006181050. The supplied account graphic is shown on the page.", actions: [{ label: "Partner and giving", href: "/partner" }, { label: "Contact us", href: "/contact" }] }
     }
-    return { from: "bot", text: `I can answer questions using the information on this site, including the Apostolos 2025 archive, events, sermons, giving, and app installation. I don’t have enough information to answer that one—please email ${CONTACT_EMAIL} or visit our Contact page.`, actions: [{ label: "Contact page", href: "/contact" }, { label: "Events", href: "/events" }, { label: "FAQs", href: "/faqs" }] }
+    return {
+      from: "bot",
+      text: `I’m not sure about that. For more help, talk to our team on the Contact page, email ${CONTACT_EMAIL}, or message us on WhatsApp.`,
+      actions: [
+        { label: "Talk to our team", href: "/contact" },
+        { label: "Email us", href: `mailto:${CONTACT_EMAIL}` },
+        { label: "WhatsApp", href: WHATSAPP_LINK },
+      ],
+    }
   }, [])
 
   const send = (text: string) => {
