@@ -552,9 +552,9 @@ const programSlides = [
     label: "PAST EVENT — APOSTOLOS 2025",
     title: "Apostolos",
     subtitle: "Annual Camp Meeting · The generation of the sent ones",
-    dates: "2025",
-    location: "Lagos, Nigeria",
-    image: "https://img.youtube.com/vi/duNrqnjWZ6A/maxresdefault.jpg",
+    dates: "August 26 – 29, 2025",
+    location: "Capstone Resource Centre, Alagomeji, Lagos",
+    image: "/events/apostolos-2025-flyer-wide.png",
   },
   {
     id: 4,
@@ -973,21 +973,22 @@ const events: EventItem[] = [
   },
   {
     id: "apostolos-2025",
-    date: "26",
+    date: "26–29",
     month: "AUG",
     year: "2025",
     title: "Apostolos",
     theme: "The generation of the sent ones",
-    place: "Choice Souls Media",
+    place: "Capstone Resource Centre, 25 McEwen Street, Alagomeji, Lagos Mainland, Lagos",
     type: "Past",
-    image: "https://img.youtube.com/vi/duNrqnjWZ6A/maxresdefault.jpg",
-    time: "Message archive",
-    summary: "Apostolos emphasized being sent with clarity, conviction, and spiritual weight.",
+    image: "/events/apostolos-2025-flyer-wide.png",
+    time: "Annual Camp Meeting",
+    summary: "Apostolos 2025 was the Choice Souls Media Annual Camp Meeting, themed “The generation of the sent ones.”",
     message: "The generation of the sent ones.",
-    details: "Apostolos 2025 remains one of the core archive entries and is now labeled cleanly by theme and year.",
+    details: "Apostolos 2025 took place August 26–29 at Capstone Resource Centre, 25 McEwen Street, Alagomeji, Lagos Mainland, Lagos. This event has passed; explore the official flyer and message archive below.",
+    locationLink: "https://www.google.com/maps/search/?api=1&query=25+McEwen+Street%2C+Alagomeji%2C+Lagos+Mainland%2C+Lagos",
     watchLink: YOUTUBE_CHANNEL,
     audioLink: "/sermons",
-    gallery: ["https://img.youtube.com/vi/duNrqnjWZ6A/maxresdefault.jpg", aboutImg2],
+    gallery: ["/events/apostolos-2025-flyer-wide.png", "/events/apostolos-2025-flyer-portrait.png"],
   },
   {
     id: "ekklesia-2024",
@@ -1105,6 +1106,7 @@ const preservedArchiveIds = new Set([
   "camp-meeting-2026-day-2",
   "camp-meeting-2026-day-4",
   "somebody-pray-2019",
+  "apostolos-2025",
 ])
 
 function getSiteEvents(): EventItem[] {
@@ -2634,16 +2636,24 @@ function EventDetailPage({ eventId, openLightbox }: { eventId: string; openLight
         </>}
         {media.length > 0 && <>
           <SectionHeading
-            eyebrow={`${event.year} photo archive`}
-            title={`${event.title} in pictures.`}
-            text={event.id === "sent-summit-2026" ? "Relive the conversations, connections, and moments from Marketplace Altars. Explore all 63 official photos from the gathering. Select any photo to view it in full." : `Explore moments from ${event.title} ${event.year}. Select any photo to view it in full.`}
+            eyebrow={event.id === "apostolos-2025" ? "Official event flyers" : `${event.year} photo archive`}
+            title={event.id === "apostolos-2025" ? "Apostolos 2025 flyers." : `${event.title} in pictures.`}
+            text={event.id === "sent-summit-2026"
+              ? "Relive the conversations, connections, and moments from Marketplace Altars. Explore all 63 official photos from the gathering. Select any photo to view it in full."
+              : event.id === "apostolos-2025"
+                ? "See both official Apostolos 2025 flyer layouts. Select a flyer to view it in full."
+                : `Explore moments from ${event.title} ${event.year}. Select any photo to view it in full.`}
           />
           <GalleryGrid
             images={media}
             imageIndexes={media.map((image) => lightboxPhotos.indexOf(image))}
-            alts={media.map((_, index) => `${event.title} ${event.year} photo ${index + 1}`)}
+            alts={media.map((_, index) => event.id === "apostolos-2025"
+              ? `Apostolos 2025 ${index === 0 ? "landscape" : "portrait"} event flyer`
+              : `${event.title} ${event.year} photo ${index + 1}`)}
             labels={media.map((_, index) => event.id === "sent-summit-2026"
               ? index === 0 ? "Sent Summit poster" : `Sent Summit · Photo ${String(index).padStart(2, "0")}`
+              : event.id === "apostolos-2025"
+                ? `Apostolos 2025 · ${index === 0 ? "Landscape flyer" : "Portrait flyer"}`
               : `${event.title} · Photo ${String(index + 1).padStart(2, "0")}`)}
             className={`gallery-grid-uniform${media.length > 6 ? " event-photo-grid" : ""}`}
             pageSize={24}
@@ -4311,7 +4321,8 @@ function InstallAppPrompt() {
   const [installed, setInstalled] = useState(false)
   const [dismissed, setDismissed] = useState(() => { try { return localStorage.getItem("csm-install-dismissed") === "1" } catch { return false } })
   const [showIosSteps, setShowIosSteps] = useState(false)
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !("standalone" in navigator && (navigator as Navigator & { standalone?: boolean }).standalone)
+  const isStandalone = ("standalone" in navigator && (navigator as Navigator & { standalone?: boolean }).standalone) || window.matchMedia("(display-mode: standalone)").matches
+  const isIos = (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) && !isStandalone
   // Dismiss permanently so the prompt never nags again after the user interacts or reopens.
   const dismissPrompt = () => { try { localStorage.setItem("csm-install-dismissed", "1") } catch {}; setDismissed(true) }
   useEffect(() => {
@@ -4335,10 +4346,10 @@ function InstallAppPrompt() {
     return (
       <aside className="install-app-prompt" aria-label="Add Choice Souls Media to Home Screen">
         <img src="/icon-192.png" alt="" />
-        <div><b>Choice Souls Media</b><span>Add to your Home Screen from the Safari Share menu.</span></div>
-        <button className="button" type="button" onClick={() => { if (showIosSteps) dismissPrompt(); else setShowIosSteps(true) }}>{showIosSteps ? "GOT IT" : "HOW TO ADD"}</button>
+        <div><b>Choice Souls Media</b><span>Use Safari’s Share menu to add this site to your Home Screen.</span></div>
+        <button className="button" type="button" aria-expanded={showIosSteps} aria-controls="install-ios-steps" onClick={() => { if (showIosSteps) dismissPrompt(); else setShowIosSteps(true) }}>{showIosSteps ? "GOT IT" : "HOW TO ADD"}</button>
         <button className="icon-command install-dismiss" type="button" aria-label="Dismiss install suggestion" onClick={dismissPrompt}><Icon name="close" size={16} /></button>
-        {showIosSteps && <p className="install-ios-steps">In Safari, tap Share, then choose “Add to Home Screen.”</p>}
+        {showIosSteps && <p className="install-ios-steps" id="install-ios-steps">In Safari: 1. Tap Share (the square with an arrow). 2. Scroll down and tap Add to Home Screen. 3. Tap Add to confirm.</p>}
       </aside>
     )
   }
@@ -4363,7 +4374,7 @@ function InstallAppPrompt() {
 function BotWidget() {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<BotMessage[]>([
-    { from: "bot", text: "Hi! I'm the CSM Assistant. Ask me about sermons, events, or how to give 🙏" },
+    { from: "bot", text: "Hi! I’m the CSM Assistant. Ask about Apostolos 2025, upcoming events, sermons, giving, or how to add this site to your Home Screen." },
   ])
   const [input, setInput] = useState("")
   const msgEnd = useRef<HTMLDivElement>(null)
@@ -4376,13 +4387,19 @@ function BotWidget() {
       .filter((event) => event.type === "Upcoming" && event.targetDate)
       .sort((a, b) => new Date(a.targetDate!).getTime() - new Date(b.targetDate!).getTime())[0]
     const nextEventText = nextDatedEvent
-      ? `${nextDatedEvent.title} on ${nextDatedEvent.date} ${nextDatedEvent.month} ${nextDatedEvent.year}`
+      ? `${nextDatedEvent.title} on ${nextDatedEvent.date} ${nextDatedEvent.month} ${nextDatedEvent.year}${nextDatedEvent.time ? ` at ${nextDatedEvent.time}` : ""}`
       : "the next gathering"
     if (/\b(hello|hi|hey)\b/.test(lower)) {
-      return { from: "bot", text: "Hello! Welcome to Choice Souls Media. I can help with events, sermons, giving, or contacting the team. What would you like to know?" }
+      return { from: "bot", text: "Hello! Welcome to Choice Souls Media. I can help with the Apostolos 2025 archive, upcoming events, sermons, giving, Home Screen installation, or contacting the team. What would you like to know?" }
     }
     if (lower.includes("contact") || lower.includes("email") || lower.includes("phone")) {
       return { from: "bot", text: `You can email our team at ${CONTACT_EMAIL} or call/WhatsApp ${CONTACT_PHONE}.`, actions: [{ label: "Contact page", href: "/contact" }, { label: "Email the team", href: `mailto:${CONTACT_EMAIL}` }, { label: "WhatsApp", href: WHATSAPP_LINK }] }
+    }
+    if (lower.includes("install") || lower.includes("home screen") || lower.includes("homescreen") || lower.includes("download the app")) {
+      return { from: "bot", text: "Choice Souls Media is a web app. On iPhone or iPad, open this site in Safari, tap Share, choose Add to Home Screen, then tap Add. On Android and other supported browsers, tap INSTALL in the app prompt and confirm. If you don’t see INSTALL, open the browser menu and look for Install app or Add to Home screen.", actions: [{ label: "Home", href: "/" }] }
+    }
+    if (lower.includes("apostolos") || lower.includes("2025 flyer") || /\b(?:which|what|correct|new|event|this) flyer\b/.test(lower)) {
+      return { from: "bot", text: "Apostolos was the Choice Souls Media Annual Camp Meeting, themed “The generation of the sent ones.” It took place August 26–29, 2025 at Capstone Resource Centre, 25 McEwen Street, Alagomeji, Lagos Mainland, Lagos, so it is a past event. The landscape and portrait flyers are two layouts for the same event; its archive includes both flyers and 2025 messages.", actions: [{ label: "Apostolos 2025 archive", href: "/events/apostolos-2025" }, { label: "2025 sermons", href: "/sermons" }] }
     }
     if (lower.includes("sent summit")) {
       return { from: "bot", text: "Sent Summit 2026 has concluded. You can relive Marketplace Altars through the official event photo gallery.", actions: [{ label: "View Sent Summit photos", href: "/gallery" }, { label: "Event archive", href: "/events/sent-summit-2026" }, { label: "Google Maps", href: SENT_SUMMIT_MAP }] }
@@ -4402,7 +4419,7 @@ function BotWidget() {
     if (lower.includes("partner") || lower.includes("donat") || lower.includes("give") || lower.includes("uba") || lower.includes("account")) {
       return { from: "bot", text: "You can give through the Partner page, or by UBA transfer to Choice Souls Media, account 1006181050. The supplied account graphic is shown on the page.", actions: [{ label: "Partner and giving", href: "/partner" }, { label: "Contact us", href: "/contact" }] }
     }
-    return { from: "bot", text: `Thanks for your question. I can help with events, sermons, donations, or contact details. For anything else, email ${CONTACT_EMAIL} or visit our Contact page.`, actions: [{ label: "Contact page", href: "/contact" }, { label: "Events", href: "/events" }, { label: "FAQs", href: "/faqs" }] }
+    return { from: "bot", text: `I can answer questions using the information on this site, including the Apostolos 2025 archive, events, sermons, giving, and app installation. I don’t have enough information to answer that one—please email ${CONTACT_EMAIL} or visit our Contact page.`, actions: [{ label: "Contact page", href: "/contact" }, { label: "Events", href: "/events" }, { label: "FAQs", href: "/faqs" }] }
   }, [])
 
   const send = (text: string) => {
@@ -4451,7 +4468,7 @@ function BotWidget() {
           <div ref={msgEnd} />
         </div>
         <div className="bot-quick-btns">
-          {["Sermons", "Events", "Donate", "Camp Meeting", "Contact"].map((o) => (
+          {["Apostolos 2025", "Install app", "Sermons", "Events", "Donate", "Camp Meeting", "Contact"].map((o) => (
             <button key={o} className="bot-quick-btn" onClick={() => send(o)}>{o}</button>
           ))}
         </div>
