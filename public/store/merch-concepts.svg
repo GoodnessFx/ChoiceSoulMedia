@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img">
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1">
+      <stop stop-color="#f8f6f0"/>
+      <stop offset="1" stop-color="#e9e5dc"/>
+    </linearGradient>
+    <linearGradient id="navy" x2=".8" y2="1">
+      <stop stop-color="#273764"/>
+      <stop offset="1" stop-color="#111a37"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="1" y2="1">
+      <stop stop-color="#f5d488"/>
+      <stop offset="1" stop-color="#d7a94f"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="13"/>
+      <feOffset dy="14"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".16"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#paper)"/>
+  <circle cx="1050" cy="104" r="205" fill="#e1c98d" opacity=".18"/>
+  <text x="64" y="61" fill="#202c50" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="4">CHOICE SOULS MEDIA</text>
+  <text x="1136" y="61" fill="#7e8290" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="3" text-anchor="end">MERCH CONCEPTS / 001</text>
+  <text x="64" y="118" fill="#172142" font-family="Arial, Helvetica, sans-serif" font-size="35" font-weight="700" letter-spacing="-1">Wear the message.</text>
+  <text x="64" y="145" fill="#777d8a" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2">EVENT-INSPIRED MOCKUPS / NOT OFFICIAL ITEMS</text>
+
+  <g filter="url(#shadow)">
+    <rect x="64" y="177" width="258" height="641" rx="22" fill="#fff" opacity=".86"/>
+    <rect x="340" y="177" width="258" height="641" rx="22" fill="#fff" opacity=".86"/>
+    <rect x="616" y="177" width="258" height="641" rx="22" fill="#fff" opacity=".86"/>
+    <rect x="892" y="177" width="244" height="641" rx="22" fill="#fff" opacity=".86"/>
+  </g>
+
+  <g>
+    <path d="M119 300 175 262l30 14 29-14 56 38-28 55-32-20v173H179V335l-32 20z" fill="url(#navy)"/>
+    <path d="m175 262 30 14 29-14-12 36h-35z" fill="#344574"/>
+    <text x="207" y="385" fill="#f3d37e" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="800" letter-spacing="2" text-anchor="middle">CSM</text>
+    <text x="207" y="406" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" letter-spacing="2" text-anchor="middle">FAITH IN MOTION</text>
+    <text x="193" y="606" fill="#242e51" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="800" letter-spacing="2" text-anchor="middle">CSM ESSENTIALS</text>
+    <text x="193" y="631" fill="#8b8e99" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" text-anchor="middle">CONCEPT TEE</text>
+  </g>
+
+  <g>
+    <path d="M393 298 449 260l30 14 29-14 56 38-28 55-32-20v173H453V333l-32 20z" fill="#dfc18d"/>
+    <path d="m449 260 30 14 29-14-12 36h-35z" fill="#ead2aa"/>
+    <text x="481" y="375" fill="#1c294d" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="800" letter-spacing="1.4" text-anchor="middle">APOSTOLOS</text>
+    <text x="481" y="400" fill="#1c294d" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="800" letter-spacing="2" text-anchor="middle">2025</text>
+    <text x="469" y="606" fill="#242e51" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="800" letter-spacing="1.6" text-anchor="middle">APOSTOLOS 2025</text>
+    <text x="469" y="631" fill="#8b8e99" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" text-anchor="middle">CONCEPT TEE</text>
+  </g>
+
+  <g>
+    <path d="M674 364v-35c0-34 25-61 71-61s71 27 71 61v35" fill="none" stroke="#1b274c" stroke-width="15"/>
+    <rect x="649" y="364" width="199" height="205" rx="13" fill="url(#gold)"/>
+    <path d="M649 381h199" stroke="#c49b4d" stroke-width="3" opacity=".7"/>
+    <text x="748" y="438" fill="#1c294d" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" letter-spacing="1.1" text-anchor="middle">GO CAMP</text>
+    <text x="748" y="462" fill="#1c294d" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" letter-spacing="1" text-anchor="middle">MEETING</text>
+    <text x="745" y="606" fill="#242e51" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="800" letter-spacing="1.5" text-anchor="middle">GO CAMP MEETING</text>
+    <text x="745" y="631" fill="#8b8e99" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" text-anchor="middle">CONCEPT TOTE</text>
+  </g>
+
+  <g>
+    <path d="M944 431c12-71 53-112 113-112 41 0 68 19 75 54l-14 14c-26-16-67-18-108-4-25 9-45 24-57 48z" fill="url(#navy)"/>
+    <path d="M951 433c44-43 113-60 181-39l-2 23c-53-15-119-1-166 34z" fill="#324374"/>
+    <path d="M1036 389c-4 18 2 34 19 43" fill="none" stroke="#f1d27f" stroke-width="3"/>
+    <text x="1045" y="494" fill="#f2d483" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="800" letter-spacing="1.2" text-anchor="middle">KINGDOM</text>
+    <text x="1045" y="511" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" letter-spacing="1.1" text-anchor="middle">CENTRIC 2027</text>
+    <text x="1014" y="606" fill="#242e51" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" letter-spacing="1.3" text-anchor="middle">KINGDOM CENTRIC 2027</text>
+    <text x="1014" y="631" fill="#8b8e99" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" text-anchor="middle">CONCEPT CAP</text>
+  </g>
+
+  <path d="M64 714h1072" stroke="#e4e0d8"/>
+  <text x="64" y="758" fill="#7b8090" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8">ORIGINAL CSM-INSPIRED CONCEPT ART</text>
+  <text x="1136" y="758" fill="#7b8090" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" text-anchor="end">PRODUCTS / SIZES / PRICES UNCONFIRMED</text>
+</svg>

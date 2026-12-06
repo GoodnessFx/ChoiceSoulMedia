@@ -49,6 +49,59 @@ type BotMessage = {
   actions?: BotAction[]
 }
 
+type StoreCategory = "Merch" | "Messages" | "Books" | "Courses"
+type StoreFilter = "All" | StoreCategory
+
+type StoreItem = {
+  id: string
+  category: StoreCategory
+  title: string
+  description: string
+  detail: string
+  image: string
+  imageAlt: string
+}
+
+const storeCategories: StoreFilter[] = ["All", "Merch", "Messages", "Books", "Courses"]
+const storeItems: StoreItem[] = [
+  {
+    id: "merch",
+    category: "Merch",
+    title: "Wear the message",
+    description: "Concept mockups featuring CSM and familiar event names.",
+    detail: "These original concept mockups feature Choice Souls Media, Apostolos 2025, Go Camp Meeting and Kingdom Centric 2027 lettering. They are visual ideas only, not approved or confirmed products.",
+    image: "/store/merch-concepts.svg",
+    imageAlt: "Concept apparel mockups labeled CSM, Apostolos 2025, Go Camp Meeting and Kingdom Centric 2027.",
+  },
+  {
+    id: "messages",
+    category: "Messages",
+    title: "Keep the message close",
+    description: "A visual concept for future message and teaching collections.",
+    detail: "This concept represents a possible home for CSM messages and teaching resources. No specific titles, formats, availability or pricing have been confirmed.",
+    image: "/store/messages-concept.svg",
+    imageAlt: "Illustrated audio player and headphones for a conceptual Choice Souls Media messages collection.",
+  },
+  {
+    id: "books",
+    category: "Books",
+    title: "Read for the journey",
+    description: "A visual concept for books and reading resources.",
+    detail: "This concept represents a possible collection of books and reading resources. No specific titles, formats, availability or pricing have been confirmed.",
+    image: "/store/books-concept.svg",
+    imageAlt: "Illustrated stack of concept books in the Choice Souls Media navy and gold palette.",
+  },
+  {
+    id: "courses",
+    category: "Courses",
+    title: "Learn with purpose",
+    description: "A visual concept for future faith and leadership learning.",
+    detail: "This concept represents a possible home for CSM learning experiences. Course content, access, availability and pricing have not been confirmed.",
+    image: "/store/courses-concept.svg",
+    imageAlt: "Illustrated learning dashboard with faith, leadership and growth themes.",
+  },
+]
+
 type SiteContentOverrides = {
   heroTitle?: string
   heroDescription?: string
@@ -1177,6 +1230,7 @@ const nav = [
   ["EVENTS", "/events"],
   ["GALLERY", "/gallery"],
   ["SERMONS", "/sermons"],
+  ["STORE", "/store"],
   ["TESTIMONIES", "/testimonies"],
   ["FAQs", "/faqs"],
   ["CONTACT", "/contact"],
@@ -2451,6 +2505,165 @@ function ServicesPage() {
         </div>
       </section>
       <PartnerBand />
+    </main>
+  )
+}
+
+function StorePage() {
+  const [activeCategory, setActiveCategory] = useState<StoreFilter>("All")
+  const [selectedItem, setSelectedItem] = useState<StoreItem | null>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const visibleItems = activeCategory === "All"
+    ? storeItems
+    : storeItems.filter((item) => item.category === activeCategory)
+
+  useEffect(() => {
+    if (!selectedItem) return
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedItem(null)
+    }
+
+    document.body.style.overflow = "hidden"
+    document.addEventListener("keydown", closeOnEscape)
+    closeButtonRef.current?.focus()
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener("keydown", closeOnEscape)
+      previousFocus?.focus()
+    }
+  }, [selectedItem])
+
+  const openItem = (item: StoreItem) => setSelectedItem(item)
+
+  return (
+    <main id="main" className="store-page">
+      <section className="store-hero">
+        <div className="store-hero-glow" aria-hidden="true" />
+        <div className="page-shell store-hero-layout">
+          <Reveal className="store-hero-copy">
+            <div className="store-status"><span /> STORE PREVIEW <b>OPENING SOON</b></div>
+            <Eyebrow>Choice Souls Media Store</Eyebrow>
+            <h1>Carry the message.<br /><em>Take it further.</em></h1>
+            <p>A new home for CSM merch, messages, books and courses is taking shape. Explore the previews while the team prepares the real listings.</p>
+            <div className="store-hero-actions">
+              <a className="button" href="#store-catalog">Explore the previews <Icon name="arrow" size={16} /></a>
+              <Link className="store-hero-contact" href="/contact">Talk to the team</Link>
+            </div>
+            <div className="store-preview-note"><span /> Preview only. Items and prices are not confirmed; ordering is not open.</div>
+          </Reveal>
+
+          <Reveal className="store-showcase">
+            <div className="store-showcase-heading">
+              <span>THE CSM STORE</span>
+              <b>COLLECTION 001</b>
+            </div>
+            <div className="store-showcase-grid">
+              {storeItems.map((item, index) => (
+                <button
+                  type="button"
+                  className="store-showcase-tile"
+                  key={item.id}
+                  onClick={() => openItem(item)}
+                  aria-label={`Preview ${item.category}`}
+                >
+                  <img className="store-showcase-image" src={item.image} alt="" />
+                  <span className="store-showcase-number">0{index + 1}</span>
+                  <span className="store-showcase-copy"><b>{item.category}</b><small>Explore preview</small></span>
+                  <Icon name="arrow" size={17} />
+                </button>
+              ))}
+            </div>
+            <div className="store-showcase-foot"><span>FAITH IN MOTION</span><span>MERCH · MEDIA · BOOKS · LEARNING</span></div>
+          </Reveal>
+        </div>
+        <a className="store-scroll-cue" href="#store-catalog"><span /> SCROLL TO EXPLORE</a>
+      </section>
+
+      <section className="section store-catalog" id="store-catalog">
+        <div className="page-shell">
+          <Reveal className="store-catalog-heading">
+            <SectionHeading
+              eyebrow="The first look"
+              title="A store built around the message."
+              text="Explore concept artwork for four collections the CSM team is considering. These designs are mockups—not confirmed products or listings."
+            />
+            <span className="store-catalog-count">04 CONCEPTS <i /> PRE-LAUNCH</span>
+          </Reveal>
+
+          <div className="store-filter-row" role="group" aria-label="Filter store collections">
+            <div className="store-filters">
+              {storeCategories.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  className={activeCategory === category ? "active" : ""}
+                  aria-pressed={activeCategory === category}
+                  onClick={() => setActiveCategory(category)}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+            <span className="store-filter-caption">CONCEPT COLLECTIONS</span>
+          </div>
+
+          <Reveal stagger className="store-product-grid">
+            {visibleItems.map((item, index) => (
+              <article className="store-product-card" key={item.id}>
+                <button className="store-product-open" type="button" onClick={() => openItem(item)} aria-label={`View ${item.category} concept preview details`}>
+                  <span className={`store-product-art store-art-${item.id}`}>
+                    <img src={item.image} alt={item.imageAlt} />
+                  </span>
+                  <span className="store-product-info">
+                    <span className="store-product-category">{item.category}<i>CONCEPT ART</i></span>
+                    <strong>{item.title}</strong>
+                    <span className="store-product-description">{item.description}</span>
+                    <span className="store-product-price"><small>PRICE</small><b>To be announced</b></span>
+                    <span className="store-product-link">VIEW PREVIEW <Icon name="arrow" size={15} /></span>
+                  </span>
+                </button>
+              </article>
+            ))}
+          </Reveal>
+
+          <Reveal className="store-notice">
+            <span className="store-notice-mark">i</span>
+            <p><b>Concept art only.</b> Product designs, prices and stock are not confirmed, and checkout is not open.</p>
+            <Link href="/contact">Ask the team <Icon name="arrow" size={15} /></Link>
+          </Reveal>
+        </div>
+      </section>
+
+      {selectedItem && (
+        <div className="store-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setSelectedItem(null) }}>
+          <section className="store-modal" role="dialog" aria-modal="true" aria-labelledby="store-modal-title">
+            <button ref={closeButtonRef} className="store-modal-close" type="button" onClick={() => setSelectedItem(null)} aria-label="Close preview">
+              <Icon name="close" size={20} />
+            </button>
+            <div className={`store-modal-art store-art-${selectedItem.id}`}>
+              <img src={selectedItem.image} alt={selectedItem.imageAlt} />
+            </div>
+            <div className="store-modal-details">
+              <Eyebrow>{selectedItem.category} collection</Eyebrow>
+              <span className="store-placeholder-label">CONCEPT MOCKUP</span>
+              <h2 id="store-modal-title">{selectedItem.title}</h2>
+              <p>{selectedItem.detail}</p>
+              <div className="store-modal-facts">
+                <div><small>AVAILABILITY</small><b>Not available yet</b></div>
+                <div><small>PRICE</small><b>To be announced</b></div>
+              </div>
+              <p className="store-modal-footnote">No orders or payments are being taken. We’ll update this page when details are confirmed.</p>
+              <div className="store-modal-actions">
+                <Link className="button" href="/contact">Talk to the team <Icon name="arrow" size={16} /></Link>
+                <a className="store-email-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Store enquiry: ${selectedItem.category}`)}`}>Email us</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   )
 }
@@ -4275,6 +4488,7 @@ function Footer() {
               {t}
             </Link>
           ))}
+          <Link href="/store">STORE</Link>
         </div>
         <div>
           <h4>CONNECT</h4>
@@ -4418,6 +4632,9 @@ function BotWidget() {
     }
     if (lower.includes("partner") || lower.includes("donat") || lower.includes("give") || lower.includes("uba") || lower.includes("account")) {
       return { from: "bot", text: "You can give through the Partner page, or by UBA transfer to Choice Souls Media, account 1006181050. The supplied account graphic is shown on the page.", actions: [{ label: "Partner and giving", href: "/partner" }, { label: "Contact us", href: "/contact" }] }
+    }
+    if (lower.includes("store") || lower.includes("shop") || lower.includes("merch") || lower.includes("book") || lower.includes("course") || lower.includes("purchase")) {
+      return { from: "bot", text: "The CSM Store preview has sections for merch, messages, books and courses. The listings are placeholders; products, prices and ordering are not available yet. Explore the store or contact our team for updates.", actions: [{ label: "Explore the store", href: "/store" }, { label: "Talk to the team", href: "/contact" }] }
     }
     return {
       from: "bot",
@@ -4595,6 +4812,7 @@ export default function App() {
       "/": "Choice Souls Media · Purpose in motion",
       "/about": "About · Choice Souls Media",
       "/services": "Services · Choice Souls Media",
+      "/store": "Store · Choice Souls Media",
       "/events": "Events · Choice Souls Media",
       "/sermons": "Sermons · Choice Souls Media",
       "/testimonies": "Testimonies · Choice Souls Media",
@@ -4615,6 +4833,7 @@ export default function App() {
     "/": <Home openLightbox={setLightbox} />,
     "/about": <About />,
     "/services": <ServicesPage />,
+    "/store": <StorePage />,
     "/events": <Events openLightbox={setLightbox} />,
     ...(eventDetail ? { [path]: <EventDetailPage eventId={eventDetail} openLightbox={setLightbox} /> } : {}),
     "/sermons": <SermonsPage />,
