@@ -57,50 +57,170 @@ type StoreItem = {
   category: StoreCategory
   title: string
   description: string
-  detail: string
+  price: number
   image: string
   imageAlt: string
+  imprint?: string
+  options?: string[]
+}
+
+type StoreCartLine = {
+  itemId: string
+  quantity: number
+  option?: string
 }
 
 const storeCategories: StoreFilter[] = ["All", "Merch", "Messages", "Books", "Courses"]
-const storeItems: StoreItem[] = [
-  {
-    id: "merch",
-    category: "Merch",
-    title: "Wear the message",
-    description: "Concept mockups featuring CSM and familiar event names.",
-    detail: "These original concept mockups feature Choice Souls Media, Apostolos 2025, Go Camp Meeting and Kingdom Centric 2027 lettering. They are visual ideas only, not approved or confirmed products.",
-    image: "/store/merch-concepts.svg",
-    imageAlt: "Concept apparel mockups labeled CSM, Apostolos 2025, Go Camp Meeting and Kingdom Centric 2027.",
-  },
-  {
-    id: "messages",
-    category: "Messages",
-    title: "Keep the message close",
-    description: "A visual concept for future message and teaching collections.",
-    detail: "This concept represents a possible home for CSM messages and teaching resources. No specific titles, formats, availability or pricing have been confirmed.",
-    image: "/store/messages-concept.svg",
-    imageAlt: "Illustrated audio player and headphones for a conceptual Choice Souls Media messages collection.",
-  },
-  {
-    id: "books",
-    category: "Books",
-    title: "Read for the journey",
-    description: "A visual concept for books and reading resources.",
-    detail: "This concept represents a possible collection of books and reading resources. No specific titles, formats, availability or pricing have been confirmed.",
-    image: "/store/books-concept.svg",
-    imageAlt: "Illustrated stack of concept books in the Choice Souls Media navy and gold palette.",
-  },
-  {
-    id: "courses",
-    category: "Courses",
-    title: "Learn with purpose",
-    description: "A visual concept for future faith and leadership learning.",
-    detail: "This concept represents a possible home for CSM learning experiences. Course content, access, availability and pricing have not been confirmed.",
-    image: "/store/courses-concept.svg",
-    imageAlt: "Illustrated learning dashboard with faith, leadership and growth themes.",
-  },
+const bookTitles = [
+  "Living with Purpose",
+  "Faith for Every Season",
+  "The Life of Prayer",
+  "Hearing God Clearly",
+  "A Guide to Spiritual Growth",
+  "The Courage to Serve",
+  "Building a Life of Worship",
+  "Beyond the Sunday Service",
+  "Calling and Career",
+  "Marketplace Ministry",
+  "Foundations of Faith",
+  "Christ in Daily Life",
+  "Practicing Gratitude",
+  "Leading with Humility",
+  "The Power of Consistency",
+  "Your Next Step",
+  "Discovering Your Gifts",
+  "The Strength of Community",
+  "Raising a Generation of Purpose",
+  "Walking in Wisdom",
+  "Preparing for Your Season",
+  "Rest, Renewal, and Faith",
+  "A Heart for Service",
+  "Growing in the Word",
+  "Kingdom Culture at Work",
+  "Hope in Hard Seasons",
+  "Choosing Courage",
+  "Faith and Family",
+  "A Life of Integrity",
+  "The Art of Listening",
+  "Made for More",
+  "The Devotional Journey",
+  "The Wisdom of Waiting",
+  "The Practice of Prayer",
+  "Purposeful Leadership",
+  "A Life of Surrender",
+  "Called to the City",
+  "Joy in the Journey",
+  "The Faithful Steward",
+  "The Everyday Disciple",
 ]
+
+const bookItems: StoreItem[] = bookTitles.map((title, index) => ({
+  id: `book-${String(index + 1).padStart(2, "0")}`,
+  category: "Books",
+  title,
+  description: "A sample CSM reading pick for faith, purpose, and everyday life.",
+  price: 12000,
+  image: "/store/books-library.jpg",
+  imageAlt: "A warm library bookshelf behind a sample CSM book title.",
+}))
+
+const merchDesigns = [
+  { id: "csm", name: "CSM Faith in Motion" },
+  { id: "apostolos", name: "Apostolos 2025" },
+  { id: "go-camp", name: "Go Camp Meeting" },
+  { id: "kingdom-centric", name: "Kingdom Centric 2027" },
+  { id: "sent-summit", name: "Sent Summit 2026" },
+]
+
+const merchTypes = [
+  { id: "tee", name: "Classic Tee", price: 30000, image: "/store/merch-shirt.jpg", options: ["S", "M", "L", "XL", "2XL"] },
+  { id: "hoodie", name: "Pullover Hoodie", price: 45000, image: "/store/merch-hoodie.jpg", options: ["S", "M", "L", "XL", "2XL"] },
+  { id: "cap", name: "Everyday Cap", price: 18000, image: "/store/merch-cap.jpg" },
+  { id: "tote", name: "Canvas Tote", price: 15000, image: "/store/merch-tote.jpg" },
+  { id: "journal", name: "Faith Journal", price: 12000, image: "/store/books-library.jpg" },
+  { id: "mug", name: "Message Mug", price: 12000, image: "/store/merch-mug.jpg" },
+]
+
+const merchItems: StoreItem[] = merchDesigns.flatMap((design) =>
+  merchTypes.map((product) => ({
+    id: `merch-${design.id}-${product.id}`,
+    category: "Merch",
+    title: `${design.name} ${product.name}`,
+    description: `${product.name} with ${design.name} artwork.`,
+    price: product.price,
+    image: product.image,
+    imageAlt: `${product.name} product photograph for ${design.name}.`,
+    imprint: design.name,
+    options: product.options,
+  })),
+)
+
+const messageItems: StoreItem[] = [
+  "Apostolos 2025: Marketplace Altars",
+  "Faith in the Marketplace",
+  "The Power of Prayer",
+  "When Purpose Calls",
+  "A Life of Worship",
+  "Stand in the Gap",
+  "Carry the Message",
+  "Foundations for the Journey",
+].map((title, index) => ({
+  id: `message-${String(index + 1).padStart(2, "0")}`,
+  category: "Messages",
+  title,
+  description: "A sample teaching collection from Choice Souls Media.",
+  price: 5000,
+  image: "/heroes/camp-day-2-worship.webp",
+  imageAlt: "A worship gathering at a Choice Souls Media event.",
+}))
+
+const courseItems: StoreItem[] = [
+  "Purposeful Leadership",
+  "Faith in the Marketplace",
+  "Foundations of Faith",
+  "Prayer and Intercession",
+].map((title, index) => ({
+  id: `course-${String(index + 1).padStart(2, "0")}`,
+  category: "Courses",
+  title,
+  description: "A sample learning experience for faith and personal growth.",
+  price: 35000,
+  image: "/store/courses-learning.jpg",
+  imageAlt: "A learner using a laptop for an online course.",
+}))
+
+const storeItems: StoreItem[] = [...merchItems, ...messageItems, ...bookItems, ...courseItems]
+const STORE_CART_KEY = "csm-store-cart-v1"
+const STORE_DELIVERY_FEE = 3500
+const formatNaira = (amount: number) => new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  maximumFractionDigits: 0,
+}).format(amount)
+
+function readStoreCart(): StoreCartLine[] {
+  try {
+    const stored = localStorage.getItem(STORE_CART_KEY)
+    if (!stored) return []
+    const parsed: unknown = JSON.parse(stored)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((line): line is StoreCartLine =>
+      typeof line === "object"
+      && line !== null
+      && "itemId" in line
+      && typeof line.itemId === "string"
+      && storeItems.some((item) => item.id === line.itemId)
+      && "quantity" in line
+      && typeof line.quantity === "number"
+      && Number.isInteger(line.quantity)
+      && line.quantity > 0
+      && (!("option" in line) || typeof line.option === "string"),
+    )
+  } catch (error) {
+    console.error("Could not restore the store cart from this browser.", error)
+    return []
+  }
+}
 
 type SiteContentOverrides = {
   heroTitle?: string
@@ -2511,32 +2631,128 @@ function ServicesPage() {
 
 function StorePage() {
   const [activeCategory, setActiveCategory] = useState<StoreFilter>("All")
-  const [selectedItem, setSelectedItem] = useState<StoreItem | null>(null)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
-  const visibleItems = activeCategory === "All"
-    ? storeItems
-    : storeItems.filter((item) => item.category === activeCategory)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [sortOrder, setSortOrder] = useState<"featured" | "price-low" | "price-high">("featured")
+  const [visibleCount, setVisibleCount] = useState(12)
+  const [cart, setCart] = useState<StoreCartLine[]>(readStoreCart)
+  const [cartOpen, setCartOpen] = useState(false)
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
+  const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">("delivery")
+  const [paymentMethod, setPaymentMethod] = useState<"card" | "transfer">("card")
+  const [cartNotice, setCartNotice] = useState("")
+  const [orderDraft, setOrderDraft] = useState<{ emailHref: string; total: number; quantity: number } | null>(null)
 
   useEffect(() => {
-    if (!selectedItem) return
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    try {
+      localStorage.setItem(STORE_CART_KEY, JSON.stringify(cart))
+    } catch (error) {
+      console.error("Could not save the store cart in this browser.", error)
+    }
+  }, [cart])
+
+  useEffect(() => {
+    setVisibleCount(12)
+  }, [activeCategory, searchQuery, sortOrder])
+
+  useEffect(() => {
+    if (!cartNotice) return
+    const timer = window.setTimeout(() => setCartNotice(""), 2600)
+    return () => window.clearTimeout(timer)
+  }, [cartNotice])
+
+  useEffect(() => {
+    if (!cartOpen && !checkoutOpen) return
     const previousOverflow = document.body.style.overflow
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedItem(null)
+      if (event.key === "Escape") {
+        setCartOpen(false)
+        setCheckoutOpen(false)
+      }
     }
-
     document.body.style.overflow = "hidden"
     document.addEventListener("keydown", closeOnEscape)
-    closeButtonRef.current?.focus()
-
     return () => {
       document.body.style.overflow = previousOverflow
       document.removeEventListener("keydown", closeOnEscape)
-      previousFocus?.focus()
     }
-  }, [selectedItem])
+  }, [cartOpen, checkoutOpen])
 
-  const openItem = (item: StoreItem) => setSelectedItem(item)
+  const filteredItems = storeItems
+    .filter((item) => activeCategory === "All" || item.category === activeCategory)
+    .filter((item) => `${item.title} ${item.description} ${item.imprint || ""}`.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+    .sort((a, b) => sortOrder === "price-low"
+      ? a.price - b.price
+      : sortOrder === "price-high"
+        ? b.price - a.price
+        : storeItems.indexOf(a) - storeItems.indexOf(b))
+  const visibleItems = filteredItems.slice(0, visibleCount)
+  const cartDetails = cart
+    .map((line) => {
+      const item = storeItems.find((storeItem) => storeItem.id === line.itemId)
+      return item ? { ...line, item } : null
+    })
+    .filter((line): line is StoreCartLine & { item: StoreItem } => line !== null)
+  const cartQuantity = cart.reduce((total, line) => total + line.quantity, 0)
+  const cartSubtotal = cartDetails.reduce((total, line) => total + line.item.price * line.quantity, 0)
+  const deliveryFee = fulfillment === "delivery" ? STORE_DELIVERY_FEE : 0
+  const checkoutTotal = cartSubtotal + deliveryFee
+
+  const addToCart = (item: StoreItem) => {
+    const option = selectedOptions[item.id] || item.options?.[0]
+    setCart((current) => {
+      const existing = current.find((line) => line.itemId === item.id && (line.option || "") === (option || ""))
+      return existing
+        ? current.map((line) => line === existing ? { ...line, quantity: line.quantity + 1 } : line)
+        : [...current, { itemId: item.id, quantity: 1, option }]
+    })
+    setCartNotice(`${item.title} added to your bag`)
+  }
+
+  const updateCartQuantity = (itemId: string, option: string | undefined, change: number) => {
+    setCart((current) => current.flatMap((line) => {
+      if (line.itemId !== itemId || (line.option || "") !== (option || "")) return [line]
+      const quantity = line.quantity + change
+      return quantity > 0 ? [{ ...line, quantity }] : []
+    }))
+  }
+
+  const prepareOrderRequest = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const customerName = String(formData.get("customerName") || "").trim()
+    const customerEmail = String(formData.get("customerEmail") || "").trim()
+    const customerPhone = String(formData.get("customerPhone") || "").trim()
+    const deliveryAddress = String(formData.get("deliveryAddress") || "").trim()
+    const deliveryArea = String(formData.get("deliveryArea") || "").trim()
+    const methodLabel = paymentMethod === "card" ? "Card / online payment" : "Bank transfer"
+    const fulfillmentLabel = fulfillment === "pickup"
+      ? "Church pickup — Yaba, Lagos"
+      : `Delivery — ${deliveryAddress}, ${deliveryArea}, Lagos`
+    const orderLines = cartDetails.map(({ item, quantity, option }) =>
+      `${quantity} x ${item.title}${option ? ` (${option})` : ""} — ${formatNaira(item.price * quantity)}`,
+    )
+    const emailBody = [
+      "Choice Souls Media Store order request",
+      "",
+      `Name: ${customerName}`,
+      `Email: ${customerEmail}`,
+      `Phone: ${customerPhone}`,
+      `Fulfilment: ${fulfillmentLabel}`,
+      `Payment preference: ${methodLabel}`,
+      "",
+      "Items:",
+      ...orderLines,
+      "",
+      `Subtotal: ${formatNaira(cartSubtotal)}`,
+      `Delivery: ${fulfillment === "pickup" ? "Free pickup" : formatNaira(STORE_DELIVERY_FEE)}`,
+      `Estimated total: ${formatNaira(checkoutTotal)}`,
+      "",
+      "Please confirm the order and share payment instructions.",
+    ].join("\n")
+    const emailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("CSM Store order request")}&body=${encodeURIComponent(emailBody)}`
+    setOrderDraft({ emailHref, total: checkoutTotal, quantity: cartQuantity })
+  }
 
   return (
     <main id="main" className="store-page">
@@ -2544,39 +2760,15 @@ function StorePage() {
         <div className="store-hero-glow" aria-hidden="true" />
         <div className="page-shell store-hero-layout">
           <Reveal className="store-hero-copy">
-            <div className="store-status"><span /> STORE PREVIEW <b>OPENING SOON</b></div>
+            <div className="store-status"><span /> THE CSM STORE <b>{storeItems.length} ITEMS</b></div>
             <Eyebrow>Choice Souls Media Store</Eyebrow>
             <h1>Carry the message.<br /><em>Take it further.</em></h1>
-            <p>A new home for CSM merch, messages, books and courses is taking shape. Explore the previews while the team prepares the real listings.</p>
+            <p>Discover thoughtful reads, powerful messages, practical courses, and CSM merch inspired by the gatherings we share.</p>
             <div className="store-hero-actions">
-              <a className="button" href="#store-catalog">Explore the previews <Icon name="arrow" size={16} /></a>
-              <Link className="store-hero-contact" href="/contact">Talk to the team</Link>
+              <a className="button" href="#store-catalog">Shop the collection <Icon name="arrow" size={16} /></a>
+              <button className="store-bag-button" type="button" onClick={() => setCartOpen(true)}>Your bag <span>{cartQuantity}</span></button>
             </div>
-            <div className="store-preview-note"><span /> Preview only. Items and prices are not confirmed; ordering is not open.</div>
-          </Reveal>
-
-          <Reveal className="store-showcase">
-            <div className="store-showcase-heading">
-              <span>THE CSM STORE</span>
-              <b>COLLECTION 001</b>
-            </div>
-            <div className="store-showcase-grid">
-              {storeItems.map((item, index) => (
-                <button
-                  type="button"
-                  className="store-showcase-tile"
-                  key={item.id}
-                  onClick={() => openItem(item)}
-                  aria-label={`Preview ${item.category}`}
-                >
-                  <img className="store-showcase-image" src={item.image} alt="" />
-                  <span className="store-showcase-number">0{index + 1}</span>
-                  <span className="store-showcase-copy"><b>{item.category}</b><small>Explore preview</small></span>
-                  <Icon name="arrow" size={17} />
-                </button>
-              ))}
-            </div>
-            <div className="store-showcase-foot"><span>FAITH IN MOTION</span><span>MERCH · MEDIA · BOOKS · LEARNING</span></div>
+            <div className="store-preview-note"><span /> Church pickup in Yaba, Lagos · Lagos delivery available</div>
           </Reveal>
         </div>
         <a className="store-scroll-cue" href="#store-catalog"><span /> SCROLL TO EXPLORE</a>
@@ -2586,11 +2778,11 @@ function StorePage() {
         <div className="page-shell">
           <Reveal className="store-catalog-heading">
             <SectionHeading
-              eyebrow="The first look"
-              title="A store built around the message."
-              text="Explore concept artwork for four collections the CSM team is considering. These designs are mockups—not confirmed products or listings."
+              eyebrow="Shop the collection"
+              title="Find something that carries the message."
+              text="Browse books, messages, courses, and event-inspired Choice Souls Media merchandise."
             />
-            <span className="store-catalog-count">04 CONCEPTS <i /> PRE-LAUNCH</span>
+            <span className="store-catalog-count">{storeItems.length} ITEMS <i /> PRICES IN NAIRA</span>
           </Reveal>
 
           <div className="store-filter-row" role="group" aria-label="Filter store collections">
@@ -2607,60 +2799,212 @@ function StorePage() {
                 </button>
               ))}
             </div>
-            <span className="store-filter-caption">CONCEPT COLLECTIONS</span>
+            <span className="store-filter-caption">{filteredItems.length} PRODUCTS</span>
           </div>
 
-          <Reveal stagger className="store-product-grid">
-            {visibleItems.map((item, index) => (
+          <div className="store-catalog-tools">
+            <label className="store-search">
+              <span className="sr-only">Search products</span>
+              <Icon name="search" size={17} />
+              <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search books, merch, messages..." />
+            </label>
+            <label className="store-sort">
+              <span>Sort by</span>
+              <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as typeof sortOrder)}>
+                <option value="featured">Featured</option>
+                <option value="price-low">Price: low to high</option>
+                <option value="price-high">Price: high to low</option>
+              </select>
+            </label>
+            <button className="store-catalog-bag" type="button" onClick={() => setCartOpen(true)}>Bag ({cartQuantity})</button>
+          </div>
+
+          {cartNotice && <p className="store-cart-notice" role="status">{cartNotice}</p>}
+
+          <div className="store-product-grid">
+            {visibleItems.map((item) => (
               <article className="store-product-card" key={item.id}>
-                <button className="store-product-open" type="button" onClick={() => openItem(item)} aria-label={`View ${item.category} concept preview details`}>
-                  <span className={`store-product-art store-art-${item.id}`}>
-                    <img src={item.image} alt={item.imageAlt} />
-                  </span>
-                  <span className="store-product-info">
-                    <span className="store-product-category">{item.category}<i>CONCEPT ART</i></span>
-                    <strong>{item.title}</strong>
-                    <span className="store-product-description">{item.description}</span>
-                    <span className="store-product-price"><small>PRICE</small><b>To be announced</b></span>
-                    <span className="store-product-link">VIEW PREVIEW <Icon name="arrow" size={15} /></span>
-                  </span>
-                </button>
+                <div className="store-product-art">
+                  <img src={item.image} alt={item.imageAlt} loading="lazy" />
+                  <span className="store-product-badge">{item.category}</span>
+                  {item.imprint && <span className="store-product-imprint">{item.imprint}</span>}
+                  {item.category === "Books" && (
+                    <span className="store-book-cover">
+                      <small>CHOICE SOULS MEDIA</small>
+                      <strong>{item.title}</strong>
+                      <i>READ · REFLECT · GROW</i>
+                    </span>
+                  )}
+                </div>
+                <div className="store-product-info">
+                  <span className="store-product-category">{item.category}</span>
+                  <strong>{item.title}</strong>
+                  <span className="store-product-description">{item.description}</span>
+                  {item.options && (
+                    <label className="store-size-select">
+                      <span>Size</span>
+                      <select
+                        value={selectedOptions[item.id] || item.options[0]}
+                        onChange={(event) => setSelectedOptions((current) => ({ ...current, [item.id]: event.target.value }))}
+                      >
+                        {item.options.map((option) => <option key={option} value={option}>{option}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  <div className="store-product-buy-row">
+                    <strong>{formatNaira(item.price)}</strong>
+                    <button type="button" onClick={() => addToCart(item)}>Add to bag <span aria-hidden="true">+</span></button>
+                  </div>
+                </div>
               </article>
             ))}
-          </Reveal>
+          </div>
 
-          <Reveal className="store-notice">
-            <span className="store-notice-mark">i</span>
-            <p><b>Concept art only.</b> Product designs, prices and stock are not confirmed, and checkout is not open.</p>
-            <Link href="/contact">Ask the team <Icon name="arrow" size={15} /></Link>
-          </Reveal>
+          {visibleItems.length === 0 && <p className="store-empty-results">No products match that search. Try another name or category.</p>}
+          {visibleCount < filteredItems.length && (
+            <button className="store-load-more" type="button" onClick={() => setVisibleCount((count) => count + 12)}>
+              Show more products <span>{Math.min(visibleCount, filteredItems.length)} of {filteredItems.length}</span>
+            </button>
+          )}
         </div>
       </section>
 
-      {selectedItem && (
-        <div className="store-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setSelectedItem(null) }}>
-          <section className="store-modal" role="dialog" aria-modal="true" aria-labelledby="store-modal-title">
-            <button ref={closeButtonRef} className="store-modal-close" type="button" onClick={() => setSelectedItem(null)} aria-label="Close preview">
-              <Icon name="close" size={20} />
-            </button>
-            <div className={`store-modal-art store-art-${selectedItem.id}`}>
-              <img src={selectedItem.image} alt={selectedItem.imageAlt} />
+      {cartOpen && (
+        <div className="store-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false) }}>
+          <aside className="store-cart-panel" role="dialog" aria-modal="true" aria-labelledby="store-cart-title">
+            <div className="store-panel-header">
+              <div><Eyebrow>Your selection</Eyebrow><h2 id="store-cart-title">Shopping bag <span>{cartQuantity}</span></h2></div>
+              <button className="store-panel-close" type="button" onClick={() => setCartOpen(false)} aria-label="Close shopping bag"><Icon name="close" size={20} /></button>
             </div>
-            <div className="store-modal-details">
-              <Eyebrow>{selectedItem.category} collection</Eyebrow>
-              <span className="store-placeholder-label">CONCEPT MOCKUP</span>
-              <h2 id="store-modal-title">{selectedItem.title}</h2>
-              <p>{selectedItem.detail}</p>
-              <div className="store-modal-facts">
-                <div><small>AVAILABILITY</small><b>Not available yet</b></div>
-                <div><small>PRICE</small><b>To be announced</b></div>
+            {cartDetails.length === 0 ? (
+              <div className="store-cart-empty">
+                <span>YOUR BAG IS EMPTY</span>
+                <p>Find a book, message, course, or CSM favorite to get started.</p>
+                <button className="button" type="button" onClick={() => setCartOpen(false)}>Continue shopping</button>
               </div>
-              <p className="store-modal-footnote">No orders or payments are being taken. We’ll update this page when details are confirmed.</p>
-              <div className="store-modal-actions">
-                <Link className="button" href="/contact">Talk to the team <Icon name="arrow" size={16} /></Link>
-                <a className="store-email-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Store enquiry: ${selectedItem.category}`)}`}>Email us</a>
-              </div>
+            ) : (
+              <>
+                <div className="store-cart-lines">
+                  {cartDetails.map(({ item, quantity, option }) => (
+                    <article className="store-cart-line" key={`${item.id}-${option || "one-size"}`}>
+                      <img src={item.image} alt="" />
+                      <div className="store-cart-line-main">
+                        <span>{item.category}</span>
+                        <strong>{item.title}</strong>
+                        {option && <small>Size: {option}</small>}
+                        <b>{formatNaira(item.price * quantity)}</b>
+                        <div className="store-quantity-control">
+                          <button type="button" onClick={() => updateCartQuantity(item.id, option, -1)} aria-label={`Remove one ${item.title}`}>−</button>
+                          <span>{quantity}</span>
+                          <button type="button" onClick={() => updateCartQuantity(item.id, option, 1)} aria-label={`Add one ${item.title}`}>+</button>
+                        </div>
+                      </div>
+                      <button className="store-remove-line" type="button" onClick={() => setCart((current) => current.filter((line) => line.itemId !== item.id || (line.option || "") !== (option || "")))}>Remove</button>
+                    </article>
+                  ))}
+                </div>
+                <div className="store-cart-summary">
+                  <div><span>Subtotal</span><strong>{formatNaira(cartSubtotal)}</strong></div>
+                  <p>Delivery or church pickup is selected at checkout.</p>
+                  <button className="button" type="button" onClick={() => { setCartOpen(false); setCheckoutOpen(true); setOrderDraft(null) }}>Continue to checkout <Icon name="arrow" size={16} /></button>
+                </div>
+              </>
+            )}
+          </aside>
+        </div>
+      )}
+
+      {checkoutOpen && (
+        <div className="store-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckoutOpen(false) }}>
+          <section className="store-checkout-panel" role="dialog" aria-modal="true" aria-labelledby="store-checkout-title">
+            <div className="store-panel-header">
+              <div><Eyebrow>CSM Store</Eyebrow><h2 id="store-checkout-title">{orderDraft ? "Request ready" : "Checkout"}</h2></div>
+              <button className="store-panel-close" type="button" onClick={() => setCheckoutOpen(false)} aria-label="Close checkout"><Icon name="close" size={20} /></button>
             </div>
+            {orderDraft ? (
+              <div className="store-order-ready">
+                <span className="store-order-check">✓</span>
+                <p className="store-order-kicker">ORDER REQUEST PREPARED</p>
+                <h3>Your total is {formatNaira(orderDraft.total)}</h3>
+                <p>Your email draft includes {orderDraft.quantity} item{orderDraft.quantity === 1 ? "" : "s"}. Send it to the CSM team and they will confirm collection and payment details.</p>
+                <a className="button" href={orderDraft.emailHref}>Open email draft <Icon name="arrow" size={16} /></a>
+                <a className="store-order-email" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                <button className="store-back-to-shop" type="button" onClick={() => setCheckoutOpen(false)}>Back to the store</button>
+              </div>
+            ) : (
+              <form className="store-checkout-form" onSubmit={prepareOrderRequest}>
+                <div className="store-checkout-intro">
+                  <h3>Let's get your order to you.</h3>
+                  <p>Choose delivery or church pickup, then select how you prefer to pay. The CSM team will reply with payment instructions.</p>
+                </div>
+                <div className="store-checkout-grid">
+                  <div className="store-checkout-fields">
+                    <section className="store-checkout-section">
+                      <h4><span>01</span> Contact details</h4>
+                      <div className="store-form-grid">
+                        <label>Full name<input name="customerName" autoComplete="name" required /></label>
+                        <label>Email address<input name="customerEmail" type="email" autoComplete="email" required /></label>
+                        <label>Phone number<input name="customerPhone" type="tel" autoComplete="tel" required /></label>
+                      </div>
+                    </section>
+
+                    <section className="store-checkout-section">
+                      <h4><span>02</span> How would you like to receive it?</h4>
+                      <div className="store-choice-grid">
+                        <label className={fulfillment === "delivery" ? "selected" : ""}>
+                          <input type="radio" name="fulfillment" value="delivery" checked={fulfillment === "delivery"} onChange={() => setFulfillment("delivery")} />
+                          <strong>Deliver to me</strong><small>Lagos delivery · {formatNaira(STORE_DELIVERY_FEE)}</small>
+                        </label>
+                        <label className={fulfillment === "pickup" ? "selected" : ""}>
+                          <input type="radio" name="fulfillment" value="pickup" checked={fulfillment === "pickup"} onChange={() => setFulfillment("pickup")} />
+                          <strong>Church pickup</strong><small>Yaba, Lagos · free</small>
+                        </label>
+                      </div>
+                      {fulfillment === "delivery" ? (
+                        <div className="store-form-grid store-address-fields">
+                          <label>Delivery area<input name="deliveryArea" autoComplete="address-level2" placeholder="e.g. Surulere" required /></label>
+                          <label className="store-address-full">Full street address<input name="deliveryAddress" autoComplete="street-address" placeholder="House number, street, and landmark" required /></label>
+                        </div>
+                      ) : (
+                        <p className="store-pickup-note">Pickup is at the CSM church in Yaba, Lagos. The team will share the exact pickup details by email.</p>
+                      )}
+                    </section>
+
+                    <section className="store-checkout-section">
+                      <h4><span>03</span> Preferred payment</h4>
+                      <div className="store-choice-grid">
+                        <label className={paymentMethod === "card" ? "selected" : ""}>
+                          <input type="radio" name="payment" value="card" checked={paymentMethod === "card"} onChange={() => setPaymentMethod("card")} />
+                          <strong>Card / online</strong><small>Paystack or Flutterwave</small>
+                        </label>
+                        <label className={paymentMethod === "transfer" ? "selected" : ""}>
+                          <input type="radio" name="payment" value="transfer" checked={paymentMethod === "transfer"} onChange={() => setPaymentMethod("transfer")} />
+                          <strong>Bank transfer</strong><small>Account details by email</small>
+                        </label>
+                      </div>
+                      <p className="store-payment-note">No card or bank details are collected on this page. Payment instructions are sent after the request.</p>
+                    </section>
+                  </div>
+
+                  <aside className="store-checkout-summary">
+                    <h4>Order summary</h4>
+                    <div className="store-checkout-summary-lines">
+                      {cartDetails.map(({ item, quantity, option }) => (
+                        <div key={`${item.id}-${option || "one-size"}`}>
+                          <span>{quantity} × {item.title}{option ? ` · ${option}` : ""}</span>
+                          <strong>{formatNaira(item.price * quantity)}</strong>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="store-summary-total"><span>Subtotal</span><strong>{formatNaira(cartSubtotal)}</strong></div>
+                    <div className="store-summary-total"><span>{fulfillment === "pickup" ? "Pickup" : "Lagos delivery"}</span><strong>{fulfillment === "pickup" ? "Free" : formatNaira(STORE_DELIVERY_FEE)}</strong></div>
+                    <div className="store-summary-grand"><span>Estimated total</span><strong>{formatNaira(checkoutTotal)}</strong></div>
+                    <button className="button" type="submit" disabled={cartDetails.length === 0}>Prepare order request <Icon name="arrow" size={16} /></button>
+                    <small>Request goes to {CONTACT_EMAIL}. No payment is taken here.</small>
+                  </aside>
+                </div>
+              </form>
+            )}
           </section>
         </div>
       )}
@@ -4634,7 +4978,7 @@ function BotWidget() {
       return { from: "bot", text: "You can give through the Partner page, or by UBA transfer to Choice Souls Media, account 1006181050. The supplied account graphic is shown on the page.", actions: [{ label: "Partner and giving", href: "/partner" }, { label: "Contact us", href: "/contact" }] }
     }
     if (lower.includes("store") || lower.includes("shop") || lower.includes("merch") || lower.includes("book") || lower.includes("course") || lower.includes("purchase")) {
-      return { from: "bot", text: "The CSM Store preview has sections for merch, messages, books and courses. The listings are placeholders; products, prices and ordering are not available yet. Explore the store or contact our team for updates.", actions: [{ label: "Explore the store", href: "/store" }, { label: "Talk to the team", href: "/contact" }] }
+      return { from: "bot", text: "The CSM Store has merch, messages, books and courses. Add items to your bag, then choose Lagos delivery or church pickup in Yaba. Checkout prepares an order request in your email app for you to send; online payment is not enabled yet.", actions: [{ label: "Explore the store", href: "/store" }, { label: "Talk to the team", href: "/contact" }] }
     }
     return {
       from: "bot",
