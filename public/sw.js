@@ -1,4 +1,4 @@
-const CACHE_NAME = 'csm-app-v4'
+const CACHE_NAME = 'csm-app-v5'
 const APP_SHELL = ['/', '/site.webmanifest', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', (event) => {
